@@ -4,7 +4,7 @@
 
 ![아고라 채널 기록 UI](/images/et_agora2.jpg)
 
-혼자 맡은 기능이라 구조가 어긋나면 바로잡아 줄 사람이 없었습니다. 그래서 기능보다 구조를 먼저 정했습니다. Tencent IM SDK는 Repository에서만 부르고 UI는 Service의 Observable만 구독하며 State는 로직 없는 저장소로 둡니다.
+기능보다 구조를 먼저 정했습니다. Tencent IM SDK는 Repository에서만 부르고 UI는 Service의 Observable만 구독하며 State는 로직 없는 저장소로 둡니다.
 
 ## 생성부터 권한까지, 아고라 기능을 실시간으로 묶었습니다
 
@@ -16,7 +16,7 @@
 
 ![NPC 대화의 음성 입력 화면](/images/et_dialog3.jpg)
 
-Windows, Android, iOS를 한 번에 지원하는 음성 입력이 없어 Windows는 Whisper로, 모바일은 네이티브로 STT를 구현했습니다. 한글 조합이 잘리던 TMP InputField는 조합 상태를 직접 관리하는 컴포넌트로 바꿨습니다.
+Windows, Android, iOS를 한 번에 지원하는 음성 입력이 없어 Windows는 Whisper로, 모바일은 네이티브로 STT를 구현했습니다. 한글 조합이 잘리던 TMP InputField는 조합 상태를 관리하는 컴포넌트로 바꿨습니다.
 
 ## 모바일 조작을 하나의 입력 흐름으로 다시 짰습니다
 

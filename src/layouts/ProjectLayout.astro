@@ -86,24 +86,16 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
 </head>
 <body>
   <main class="frame">
+    <!-- 실제 터미널 창처럼 제목에는 열어 둔 파일만. 빨간 신호등이 닫기(홈으로). -->
     <header class="titlebar">
       <div class="lights">
-        <span style="background:#eb6f92"></span>
+        <a href="/" class="close" aria-label="닫기"><span style="background:#eb6f92"></span></a>
         <span style="background:#f6c177"></span>
         <span style="background:#9ccfd8"></span>
       </div>
-      <div class="tab">
-        <div class="tab-chip">
-          <span class="t-host">hwankee@pulppixel</span><span class="t-colon">:</span><span class="t-path">~/portfolio</span>
-        </div>
-      </div>
+      <div class="title">{currentSlug}.md</div>
       <span class="tb-spacer" aria-hidden="true"></span>
     </header>
-
-    <div class="catbar">
-      <div class="catpath"><span class="cmd">cat</span> ~/portfolio/projects/{currentSlug}.md</div>
-      <a href="/" class="back"><span class="key">esc</span> 뒤로</a>
-    </div>
 
     <Fragment set:html={heroHtml} />
 
@@ -142,7 +134,7 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
 
 <style is:global>
   /* YouTube.astro 등 슬롯 컴포넌트가 참조하는 변수 호환(Rose Pine) */
-  :root { --border: #26233a; --bg-card: #1f1d2e; --pd-sticky: 116px; }
+  :root { --border: #26233a; --bg-card: #1f1d2e; --pd-sticky: 72px; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { background: #100f17; min-height: 100%; }
   a { color: inherit; text-decoration: none; }
@@ -177,36 +169,15 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
   .titlebar {
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; gap: 14px;
-    height: 42px; padding: 0 16px;
+    height: 40px; padding: 0 16px;
     background: #1f1d2e; border-bottom: 1px solid #16141f;
   }
-  .lights { display: flex; gap: 8px; flex: none; }
+  .lights { display: flex; align-items: center; gap: 8px; flex: none; width: 52px; }
   .lights span { width: 12px; height: 12px; border-radius: 50%; display: block; }
-  .tab { flex: 1; display: flex; justify-content: center; min-width: 0; }
-  .tab-chip {
-    display: flex; align-items: center; background: #191724; border: 1px solid #403d52;
-    border-radius: 6px; padding: 5px 16px; font-size: 12px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  .t-host { color: #e0def4; }
-  .t-colon { color: #6e6a86; }
-  .t-path { color: #9ccfd8; }
+  /* 닫기 신호등은 손가락에 맞게 누르는 범위만 넓힌다 */
+  .close { display: grid; place-items: center; width: 28px; height: 28px; margin: -8px; }
+  .title { flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #908caa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tb-spacer { flex: none; width: 52px; }
-  @media (max-width: 760px) { .t-host, .t-colon { display: none; } .back .key { display: none; } }
-
-  .catbar {
-    position: sticky; top: 42px; z-index: 19;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 8px 16px; background: #1f1d2e; border-bottom: 1px solid #16141f; font-size: 12px;
-  }
-  .catpath { color: #6e6a86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .catpath .cmd { color: #9ccfd8; }
-  .back {
-    flex: none; border: 1px solid #403d52; color: #e0def4; font-family: 'Pretendard Variable', Pretendard, sans-serif;
-    padding: 6px 12px; border-radius: 6px; white-space: nowrap; transition: border-color .2s;
-  }
-  .back .key { color: #6e6a86; font-family: 'Cascadia Code', 'JetBrains Mono', monospace; }
-  .back:hover { border-color: #9ccfd8; }
 
   .proj-nav {
     display: flex; justify-content: space-between; gap: 16px;

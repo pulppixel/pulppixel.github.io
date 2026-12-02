@@ -2,7 +2,7 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, BOOT, C, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
+import { DATA, BOOT, C, CONTACTS, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
 import { renderMd } from './markdown';
 import { DETAIL_CSS, detailHero, detailCols, type Fact } from './detail';
 
@@ -96,7 +96,7 @@ export class Terminal {
       if (ph === 'page') { if (e.key === 'Escape' || e.key === 'q') this.back(); return; }
       if (ph !== 'tui') return;
       if (e.key === 'q' || e.key === 'Escape') { this.reset(); return; }
-      if (e.key >= '1' && e.key <= '5') { this.focusPanel(+e.key - 1); return; }
+      if (e.key >= '1' && e.key <= String(DATA.length)) { this.focusPanel(+e.key - 1); return; }
       if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); this.move(1); }
       else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); this.move(-1); }
       else if (e.key === 'Enter') { e.preventDefault(); this.openCurrent(); }
@@ -104,6 +104,7 @@ export class Terminal {
     window.addEventListener('keydown', this.keyHandler);
 
     this.root.addEventListener('click', (e) => this.onDelegatedClick(e));
+    window.addEventListener('popstate', () => { if (this.state.phase === 'page') this.closePage(); });
     this.render();
     setTimeout(() => this.focusInput(), 30);
     this.startDemo();
@@ -272,7 +273,7 @@ export class Terminal {
   }
 
   private command(c: string, arg: string, parts: string[]): Block | null {
-    const P = DATA[1].items as ProjectItem[], J = DATA[2].items as JobItem[], S = DATA[3].items as SkillItem[], K = DATA[4].items as ContactItem[];
+    const P = DATA[1].items as ProjectItem[], J = DATA[2].items as JobItem[], K = CONTACTS;
     switch (c) {
       case 'help': return rows([
         [tk('Available commands', C.foam)], [tk(' ')],
@@ -284,7 +285,6 @@ export class Terminal {
         [tk('  projects    ', C.iris), tk('list all projects', C.dim)],
         [tk('  experience  ', C.iris), tk('work history', C.dim)],
         [tk('  git log     ', C.iris), tk('career as a commit history', C.dim)],
-        [tk('  skills      ', C.iris), tk('tech stack', C.dim)],
         [tk('  about       ', C.iris), tk('about me', C.dim)],
         [tk('  contact     ', C.iris), tk('contact channels', C.dim)],
         [tk('  clear       ', C.iris), tk('clear the screen  (ctrl+l)', C.dim)],
@@ -293,7 +293,7 @@ export class Terminal {
       ]);
       case 'ls': {
         if (arg === 'projects' || arg === 'projects/') return this.cmdProjects();
-        return rows([[tk('about.md  ', C.white), tk('resume.pdf  ', C.rose), tk('contact/  ', C.foam), tk('experience/  ', C.foam), tk('projects/  ', C.foam), tk('skills/', C.foam)]]);
+        return rows([[tk('about.md  ', C.white), tk('resume.pdf  ', C.rose), tk('contact/  ', C.foam), tk('experience/  ', C.foam), tk('projects/', C.foam)]]);
       }
       case 'projects': case 'project': return this.cmdProjects();
       case 'cat': {
@@ -317,24 +317,17 @@ export class Terminal {
       }
       case 'git': {
         if (!arg || arg === 'log') return this.cmdGitLog();
-        if (arg === 'status') return rows([[tk('On branch ', C.dim), tk('main', C.love)], [tk('nothing to commit — shipping only.', C.dim)]]);
+        if (arg === 'status') return rows([[tk('On branch ', C.dim), tk('main', C.love)], [tk('nothing to commit, working tree clean', C.dim)]]);
         return rows([[tk("git: '" + arg + "' is not a git command. See ", C.love), tk("'git log'", C.foam), tk('.', C.love)]]);
       }
-      case 'skills': case 'stack': {
-        const r: Token[][] = [[tk('skills/', C.foam)], [tk(' ')]];
-        S.forEach((s) => { r.push([tk('  ' + s.title, C.iris)]); r.push([tk('    ' + s.rows.map((x) => x.k).join(', '), C.dim)]); r.push([tk(' ')]); });
-        return rows(r);
-      }
       case 'about': return rows([
-        [tk('백환기 ', C.white), tk('/ Hwankee Baik', C.dim)],
-        [tk('Game Client Engineer', C.iris)], [tk(' ')],
-        [tk('Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.', C.fg)],
+        [tk('백환기 ', C.white), tk('Hwankee Baik', C.dim)],
+        [tk('Game Client Engineer', C.iris)],
       ]);
       case 'whoami': return rows([[tk('hwankee', C.foam)]]);
       case 'contact': {
         const r: Token[][] = [[tk('contact/', C.foam)], [tk(' ')]];
         K.forEach((k) => r.push([tk('  ' + pad(k.label, 10), C.iris), tk(k.value, C.dim)]));
-        r.push([tk(' ')]); r.push([tk('open with: ', C.dim), tk('open github', C.foam), tk('  /  ', C.faint), tk('open email', C.foam)]);
         return rows(r);
       }
       case 'neofetch': case 'fetch': return { isNeofetch: true };
@@ -348,7 +341,7 @@ export class Terminal {
           [tk('~', C.faint)], [tk('~', C.faint)],
           [tk("-- INSERT --   (':q'를 입력해도 나갈 수 없습니다)", C.gold)],
           [tk(' ')],
-          [tk('jk — ', C.dim), tk('무사히 나오셨습니다.', C.foam), tk('  연락은 ', C.dim), tk('open email', C.foam), tk('로 부탁드립니다.', C.dim)],
+          [tk('무사히 나오셨습니다.', C.foam)],
         ]);
       }
       case ':q': case ':q!': case ':wq': case ':x': case ':qa': case ':qa!': return rows([[tk('vim에서 살아 돌아오셨습니다. 존경합니다.', C.gold)]]);
@@ -360,15 +353,14 @@ export class Terminal {
       case 'rm': return rows([[tk("rm: cannot remove 'portfolio': Permission denied", C.love), tk('  (nice try)', C.gold)]]);
       case 'exit': case 'logout': return rows([[tk('There is no exit — only ', C.dim), tk('pulppixel', C.foam), tk('.', C.dim)]]);
       case 'man': return rows([[tk('What manual page do you want? Try ', C.dim), tk("'help'", C.foam), tk('.', C.dim)]]);
-      default: return rows([[tk('zsh: command not found: ' + c, C.love)], [tk('type ', C.dim), tk("'help'", C.foam), tk(' for a list of commands', C.dim)]]);
+      default: return rows([[tk('zsh: command not found: ' + c, C.love)]]);
     }
   }
 
   private cmdProjects(): Block {
     const P = DATA[1].items as ProjectItem[];
     const r: Token[][] = [[tk('projects/', C.foam)], [tk(' ')]];
-    P.forEach((p) => r.push([tk('  ' + pad(p.label, 16), C.foam), tk(pad(p.badge, 13), p.badgeColor), tk(p.period, C.dim)]));
-    r.push([tk(' ')]); r.push([tk('details: ', C.dim), tk('cat eterna', C.foam), tk('   open: ', C.dim), tk('open eterna', C.foam)]);
+    P.forEach((p) => r.push([tk('  ' + pad(p.label, 16), C.foam), tk(p.period, C.dim)]));
     return rows(r);
   }
 
@@ -381,7 +373,7 @@ export class Terminal {
       r.push([tk('Author: ', C.dim), tk('Hwankee Baik <devenvy100@gmail.com>', C.fg)]);
       r.push([tk('Date:   ', C.dim), tk(j.period, C.fg)]);
       r.push([tk(' ')]);
-      r.push([tk('    ' + j.company + ' — ' + j.role, C.white)]);
+      r.push([tk('    ' + j.company + ': ' + j.role, C.white)]);
       r.push([tk('    ' + j.points.join(', '), C.dim)]);
       r.push([tk(' ')]);
     });
@@ -390,7 +382,7 @@ export class Terminal {
 
   private cmdOpen(arg: string): Block | null {
     if (!arg) return rows([[tk('usage: open <name>   (eterna, github, email, linkedin)', C.dim)]]);
-    const P = DATA[1].items as ProjectItem[], K = DATA[4].items as ContactItem[];
+    const P = DATA[1].items as ProjectItem[], K = CONTACTS;
     const proj = P.filter((x) => x.label === arg || x.label.indexOf(arg) === 0)[0];
     if (proj) { this.openPage(proj); return null; }
     const k = K.filter((x) => x.label === arg)[0];
@@ -400,8 +392,18 @@ export class Terminal {
 
   // ---- navigation ----
   private pageFrom: State['phase'] = 'tui';
-  private openPage(p: ProjectItem): void { this.pageFrom = this.state.phase; this.setState({ phase: 'page', page: p }); }
-  private back(): void { const from = this.pageFrom || 'tui'; this.setState({ phase: from }); if (from === 'shell') setTimeout(() => this.focusInput(), 30); }
+  // 상세는 history 에 한 칸 쌓는다: 휴대폰과 브라우저의 뒤로가기로도 닫히게.
+  private openPage(p: ProjectItem): void {
+    this.pageFrom = this.state.phase; this.setState({ phase: 'page', page: p });
+    history.pushState({ ppPage: true }, '');
+  }
+  private closePage(): void { const from = this.pageFrom || 'tui'; this.setState({ phase: from }); if (from === 'shell') setTimeout(() => this.focusInput(), 30); }
+  private back(): void { if (history.state && history.state.ppPage) history.back(); else this.closePage(); }
+  // 창의 빨간 신호등: 실제 창 닫기처럼 지금 열린 것을 닫는다(상세는 목록으로, 목록은 셸로).
+  private closeWindow(): void {
+    const ph = this.state.phase;
+    if (ph === 'page') this.back(); else if (ph === 'tui') this.reset();
+  }
   private launch(): void {
     if (this.state.phase !== 'shell') return;
     this.setState({ phase: 'boot', bootLines: [] });
@@ -437,6 +439,7 @@ export class Terminal {
     else if (act === 'select') this.select(pi, ii);
     else if (act === 'openMain') { const p = DATA[this.state.focus]; const it = p.items[this.state.sels[this.state.focus]]; if (p.kind === 'project') this.openPage(it as ProjectItem); }
     else if (act === 'back') this.back();
+    else if (act === 'close') this.closeWindow();
     else if (act === 'focusInput') this.focusInput();
   }
 
@@ -494,26 +497,20 @@ export class Terminal {
     }
   }
 
+  // 실제 터미널 창처럼 제목에는 지금 실행 중인 것만: zsh, lazygit, 열어 둔 파일.
+  // 빨간 신호등은 닫기(상세는 목록으로, 목록은 셸로). 셸에서는 닫을 것이 없어 장식.
   private viewTitleBar(): string {
-    const m = this.state.isMobile;
-    // 모바일은 폭이 좁아 호스트명을 빼고 경로만 — 가운데 탭이 잘리지 않게.
-    const tab = m
-      ? `<span style="color:#9ccfd8">~/portfolio</span>`
-      : `<span style="color:#e0def4">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#9ccfd8">~/portfolio</span>`;
-    // 오른쪽 여백을 신호등 폭(12px 3개 + 간격 8px 2개)과 맞춰 탭이 정중앙에 오게 한다.
-    const spacer = `<div aria-hidden="true" style="flex:none;width:52px"></div>`;
-    return `<div style="flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;height:42px;background:#1f1d2e;border-bottom:1px solid #16141f">
-      <div style="display:flex;gap:8px;flex:none">
-        <span style="width:12px;height:12px;border-radius:50%;background:#eb6f92"></span>
-        <span style="width:12px;height:12px;border-radius:50%;background:#f6c177"></span>
-        <span style="width:12px;height:12px;border-radius:50%;background:#9ccfd8"></span>
-      </div>
-      <div style="flex:1;display:flex;justify-content:center;min-width:0">
-        <div style="display:flex;align-items:center;background:#191724;border:1px solid #403d52;border-radius:6px;padding:5px 16px;font-size:12px;color:#908caa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-          ${tab}
-        </div>
-      </div>
-      ${spacer}
+    const s = this.state;
+    const title = s.phase === 'shell' ? 'zsh' : s.phase === 'page' && s.page ? s.page.label + '.md' : 'lazygit';
+    const closable = s.phase === 'tui' || s.phase === 'page';
+    const dot = (c: string) => `<span style="display:block;width:12px;height:12px;border-radius:50%;background:${c}"></span>`;
+    const close = closable
+      ? `<button data-act="close" aria-label="닫기" style="all:unset;cursor:pointer;display:grid;place-items:center;width:28px;height:28px;margin:-8px -8px -8px -8px">${dot('#eb6f92')}</button>`
+      : dot('#eb6f92');
+    return `<div style="flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;height:40px;background:#1f1d2e;border-bottom:1px solid #16141f">
+      <div style="display:flex;align-items:center;gap:8px;flex:none;width:52px">${close}${dot('#f6c177')}${dot('#9ccfd8')}</div>
+      <div style="flex:1;min-width:0;text-align:center;font-size:12px;color:#908caa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
+      <div aria-hidden="true" style="flex:none;width:52px"></div>
     </div>`;
   }
 
@@ -641,9 +638,7 @@ export class Terminal {
     const s = this.state; const panel = DATA[s.focus]; const it = panel.items[s.sels[s.focus]]; const kind = panel.kind;
     const viewTitle = kind === 'profile' ? 'README'
       : kind === 'project' ? (it as ProjectItem).label + '.md'
-      : kind === 'job' ? (it as JobItem).company
-      : kind === 'skill' ? (it as SkillItem).label + '.toml'
-      : (it as ContactItem).label;
+      : (it as JobItem).company;
 
     // 프로젝트는 패널 전체가 영상/이미지 화면(B2). 탭 제목만 테두리 위에 얹는다.
     if (kind === 'project') {
@@ -655,8 +650,6 @@ export class Terminal {
     if (kind === 'profile') inner = this.viewProfile();
     else if (kind === 'project') inner = this.viewMainProject(it as ProjectItem);
     else if (kind === 'job') inner = this.viewMainJob(it as JobItem);
-    else if (kind === 'skill') inner = this.viewMainSkill(it as SkillItem);
-    else if (kind === 'contact') inner = this.viewMainContact(it as ContactItem);
 
     return `<div style="position:absolute;top:-8px;left:12px;background:#191724;padding:0 8px;font-size:11px;color:#9ccfd8">${esc(viewTitle)}</div>
       <div style="flex:1;min-height:0;overflow-y:auto;padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px)">
@@ -667,7 +660,9 @@ export class Terminal {
   private viewProfile(): string {
     return `<h1 class="sans" style="font-size:clamp(32px,4.4vw,48px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">백환기 <span style="color:#6e6a86;font-weight:500;font-size:.5em;letter-spacing:-.01em">Hwankee Baik</span></h1>
       <div style="margin-top:8px;color:#c4a7e7;font-size:13px">Game Client Engineer</div>
-      <p class="sans" style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>`;
+      <dl style="margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:10px 28px;font-size:13px;line-height:1.6">
+        ${CONTACTS.map((k) => `<dt style="color:#6e6a86">${esc(k.label)}</dt><dd style="margin:0;min-width:0;word-break:break-all"><a href="${esc(k.url)}"${/^https?:/.test(k.url) ? ' target="_blank" rel="noopener"' : ''} style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">${esc(k.value)}</a></dd>`).join('')}
+      </dl>`;
   }
 
   // 반복 클립은 모션 줄이기, 데이터 절약 설정이면 포스터만.
@@ -684,34 +679,12 @@ export class Terminal {
       : m.clip && !this.quietMedia()
         ? `<video src="${esc(m.clip)}" poster="${esc(m.poster)}" autoplay muted loop playsinline preload="auto" style="${fill}"></video>`
         : `<img src="${esc(m.poster)}" alt="" style="${fill}">`;
-    const key = this.state.isMobile ? '' : `<span style="color:#6e6a86;font-weight:400">enter</span>`;
-    return `${media}
-      <div style="position:absolute;left:0;right:0;bottom:0;padding:96px clamp(20px,3vw,32px) clamp(20px,3vw,28px);background:linear-gradient(rgba(14,13,20,0),rgba(14,13,20,.92));display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
-        <div class="sans" style="min-width:0">
-          <h1 style="font-size:clamp(28px,3.4vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.03em;color:#e0def4">${esc(it.name)}</h1>
-          <div style="margin-top:6px;font-size:15px;color:#cdc9de">${esc(it.sub)}</div>
-        </div>
-        <button data-act="openMain" style="all:unset;cursor:pointer;flex:none;display:inline-flex;gap:10px;align-items:center;padding:9px 16px;border:1px solid #403d52;border-radius:8px;background:rgba(25,23,36,.78);color:#e0def4;font-size:12px;font-weight:700">${key}<span class="sans">상세 보기</span></button>
-      </div>`;
-  }
-
-  private viewMainProject(it: ProjectItem): string {
-    return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <h1 style="font-size:clamp(1.5rem,3.4vw,2.3rem);color:#e0def4;line-height:1.1">${esc(it.name)}</h1>
-        <span style="white-space:nowrap;border:1px solid ${it.badgeColor};color:${it.badgeColor};padding:3px 10px;border-radius:6px;font-size:11px;letter-spacing:.06em">${esc(it.badge)}</span>
-      </div>
-      <div style="margin-top:8px;color:#c4a7e7;font-size:14px">${esc(it.sub)}</div>
-      <div style="margin-top:4px;font-size:12px;color:#6e6a86">${esc(it.period)}</div>
-      <p style="margin-top:24px;max-width:64ch;color:#cdc9de;line-height:1.9;font-size:14px">${esc(it.desc)}</p>
-      <div style="margin-top:28px;font-size:11px;color:#9ccfd8;letter-spacing:.14em">STACK</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px">
-        ${it.stack.map((x) => `<span style="border:1px solid #26233a;border-radius:6px;padding:4px 12px;color:#908caa">${esc(x)}</span>`).join('')}
-      </div>
-      <div style="margin-top:28px;font-size:11px;color:#9ccfd8;letter-spacing:.14em">HIGHLIGHTS</div>
-      <div style="margin-top:12px;font-size:13px;color:#cdc9de;line-height:1.7">
-        ${it.points.map((p) => `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="color:#c4a7e7;flex:none">+</span><span>${esc(p)}</span></div>`).join('')}
-      </div>
-      <div data-act="openMain" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-top:28px;background:#c4a7e7;color:#191724;padding:10px 18px;border-radius:8px;font-size:12px;letter-spacing:.04em;font-weight:700">상세 보기</div>`;
+    // 화면 전체가 상세로 가는 버튼. 따로 "상세 보기" 버튼을 두지 않는다.
+    return `<button data-act="openMain" aria-label="${esc(it.name)} 상세" style="all:unset;position:absolute;inset:0;cursor:pointer">${media}
+      <div class="sans" style="position:absolute;left:0;right:0;bottom:0;padding:96px clamp(20px,3vw,32px) clamp(20px,3vw,28px);background:linear-gradient(rgba(14,13,20,0),rgba(14,13,20,.92))">
+        <h1 style="font-size:clamp(28px,3.4vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.03em;color:#e0def4">${esc(it.name)}</h1>
+        <div style="margin-top:6px;font-size:15px;color:#cdc9de">${esc(it.sub)}</div>
+      </div></button>`;
   }
 
   private viewMainJob(it: JobItem): string {
@@ -722,20 +695,6 @@ export class Terminal {
       <div style="margin-top:28px;font-size:13px;color:#908caa;line-height:1.9">
         ${it.points.map((p) => `<div>${esc(p)}</div>`).join('')}
       </div>`;
-  }
-
-  private viewMainSkill(it: SkillItem): string {
-    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.title)}</h1>
-      <div style="margin-top:24px;display:flex;flex-direction:column;gap:0;border:1px solid #26233a;border-radius:8px;overflow:hidden">
-        ${it.rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid #26233a;font-size:13px"><span style="color:#e0def4">${esc(r.k)}</span><span style="color:#6e6a86;white-space:nowrap">${esc(r.v)}</span></div>`).join('')}
-      </div>`;
-  }
-
-  private viewMainContact(it: ContactItem): string {
-    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.label)}</h1>
-      <div style="margin-top:12px;font-size:14px;color:#9ccfd8;word-break:break-all">${esc(it.value)}</div>
-      <p class="sans" style="margin-top:16px;max-width:54ch;color:#cdc9de;line-height:1.75;font-size:15px">${esc(it.note)}</p>
-      <a href="${esc(it.url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-top:28px;background:#9ccfd8;color:#191724;padding:10px 18px;border-radius:8px;font-size:12px;letter-spacing:.04em;font-weight:700">${esc(it.cta)}</a>`;
   }
 
   private viewStatusBar(): string {
@@ -769,10 +728,6 @@ export class Terminal {
     const body = renderMd(md || [pg.desc, '', ...pg.points.map((p) => '- ' + p)].join('\n'));
 
     return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;animation:${this.anim ? 'pop .3s ease both' : 'none'}">
-      <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#1f1d2e;border-bottom:1px solid #16141f;font-size:12px">
-        <div style="color:#6e6a86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:#9ccfd8">cat</span> ~/portfolio/projects/${esc(pg.label)}.md</div>
-        <div data-act="back" style="flex:none;cursor:pointer;border:1px solid #403d52;color:#e0def4;padding:6px 12px;border-radius:6px;white-space:nowrap">${this.state.isMobile ? '' : '<span style="color:#6e6a86">esc</span> '}<span class="sans">뒤로</span></div>
-      </div>
       <div style="flex:1;min-height:0;overflow-y:auto">
         ${DETAIL_CSS}
         ${detailHero(pg.name, pg.sub, pg.media, this.quietMedia())}

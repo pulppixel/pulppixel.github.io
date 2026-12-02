@@ -66,30 +66,41 @@ const og = 'https://pulppixel.github.io/og.png';
 
         #minigame-container { position: fixed; inset: 0; z-index: 10; }
 
-        #close-btn { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 30; font-size: 11px; color: #908caa; text-decoration: none; letter-spacing: 0.06em; padding: 6px 12px; border: 1px solid #403d52; border-radius: 6px; background: rgba(25,23,36,0.85); backdrop-filter: blur(8px); transition: opacity 0.3s, color 0.2s, border-color 0.2s; font-family: inherit; }
+        /* 닫기는 창의 빨간 신호등 하나. 게임 창(base.ts)의 신호등과 같은 위치(중심 40,40)에 둔다. */
+        #close-btn { position: fixed; top: max(26px, env(safe-area-inset-top)); left: max(26px, env(safe-area-inset-left)); z-index: 30; display: grid; place-items: center; width: 28px; height: 28px; transition: opacity 0.3s; }
+        #close-btn span { display: block; width: 12px; height: 12px; border-radius: 50%; background: #eb6f92; }
         #close-btn.hidden { opacity: 0; pointer-events: none; }
-        #close-btn:hover { color: #9ccfd8; border-color: #9ccfd8; }
-        /* 터치 기기: BACK 버튼을 게임 중에도 노출하므로 손가락에 맞게 키움 */
-        @media (pointer: coarse) { #close-btn { padding: 11px 16px; font-size: 12px; } }
+        /* 좁은 화면은 창이 화면 가득이라 신호등 중심이 (18,18) */
+        @media (max-width: 760px) { #close-btn { width: 36px; height: 36px; top: env(safe-area-inset-top); left: env(safe-area-inset-left); } }
 
-        #start-overlay { position: fixed; inset: 0; z-index: 25; background: #191724; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; cursor: pointer; transition: opacity 0.4s ease; }
+        /* 시작 화면도 게임과 같은 창 틀(base.ts 의 데스크톱 창: 22px 안쪽, 제목줄 36px)에 넣는다 */
+        #start-overlay { position: fixed; inset: 0; z-index: 25; background: #100f17; cursor: pointer; transition: opacity 0.4s ease; }
+        #start-overlay .win { position: absolute; inset: 22px; background: #1a1826; border: 1px solid #403d52; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+        #start-overlay .bar { flex: none; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #1f1d2e; border-bottom: 1px solid #16141f; }
+        #start-overlay .bar i { width: 12px; height: 12px; border-radius: 50%; }
+        #start-overlay .bar span { flex: 1; text-align: center; margin-right: 52px; font-size: 12px; color: #908caa; }
+        #start-overlay .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+        @media (max-width: 760px) { #start-overlay .win { inset: 0; border-radius: 0; border: 0; } }
         #start-overlay.hidden { opacity: 0; pointer-events: none; }
         #start-overlay h1 { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.03em; color: #e0def4; }
         #start-overlay .play-btn { font-family: inherit; font-size: 13px; color: #191724; letter-spacing: 0.08em; padding: 12px 28px; border: 1px solid #9ccfd8; border-radius: 8px; background: #9ccfd8; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
-        #close-btn .key { color: #6e6a86; }
-        #close-btn .ko { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: #e0def4; }
         #start-overlay .play-btn:hover { opacity: 0.88; }
     </style>
 </head>
 <body>
 
-<a id="close-btn" href={projectUrl}><span class="key">esc</span> <span class="ko">뒤로</span></a>
+<a id="close-btn" href={projectUrl} aria-label="닫기"><span></span></a>
 
 <div id="minigame-container" data-key={key} data-project-url={projectUrl}></div>
 
 <div id="start-overlay">
-    <h1>{title}</h1>
-    <button class="play-btn" type="button">START</button>
+    <div class="win">
+        <div class="bar"><i style="background:#eb6f92"></i><i style="background:#f6c177"></i><i style="background:#9ccfd8"></i><span>{key}</span></div>
+        <div class="body">
+            <h1>{title}</h1>
+            <button class="play-btn" type="button">START</button>
+        </div>
+    </div>
 </div>
 
 <script>

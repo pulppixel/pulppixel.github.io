@@ -11,7 +11,7 @@ OWN-WORLD: Rose Pine dark, flat near-black ground with no glow gradients. One wi
 
 STORY: the visitor sees the neofetch shell for a moment, watches `pulppixel` type itself and run, lands on the project list with footage playing, moves with j k or clicks, and opens a detail page or contact.
 
-FIRST VIEWPORT: shell with neofetch, auto-typed `pulppixel` at about 1.8s, launch at about 3s unless the visitor starts typing. After launch: left column 260px of panels (Profile, Projects, Experience, Skills, Contact), right stage fills the rest with the selected project's clip or poster, name and one-line sub over a bottom fade, and an "enter 상세 보기" action in the stage.
+FIRST VIEWPORT: shell with neofetch, auto-typed `pulppixel` at about 1.8s, launch at about 3s unless the visitor starts typing. After launch: left column of panels (Profile with contacts, Projects, Experience), right stage fills the rest with the selected project's clip or poster, name and one-line sub over a bottom fade; the whole stage opens the detail. Window title shows only what runs (zsh, lazygit, file.md); the red traffic light closes. No help text or button labels beyond the status bar keys.
 
 FORM: terminal TUI with media stage. seed: none (pinned) "B2 방향으로 가자" (approved draft B2).
 

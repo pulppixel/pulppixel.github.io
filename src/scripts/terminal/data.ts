@@ -149,21 +149,13 @@ export const DATA: Panel[] = [
       desc: '초기 1인 개발자로 XR 유아 교육 콘텐츠를 제품으로 만들었습니다.',
       points: ['SPODY'] },
   ] },
+];
 
-  { key: '4', title: 'Skills', kind: 'skill', items: [
-    { label: 'engine', title: 'Engine & Language', sub: '주력 엔진과 언어',
-      rows: [{ k: 'Unity (C#)', v: '6Y, main' }, { k: 'Unreal Engine 5 (C++)', v: 'shipped' }, { k: 'Godot 4 (.NET/GDScript)', v: 'current' }, { k: 'Flutter (Dart)', v: 'shipped' }] },
-    { label: 'architecture', title: 'Architecture & Network', sub: '클라이언트 설계와 실시간 네트워크',
-      rows: [{ k: 'Service / Repository / State', v: 'pattern' }, { k: 'VContainer, R3, UniTask', v: 'DI / Rx' }, { k: 'Netcode (NGO), Tencent IM', v: 'realtime' }, { k: 'FlatBuffers, gRPC, LiteNetLib', v: 'transport' }] },
-    { label: 'web-tools', title: 'Web & Workflow', sub: '웹 스택과 개발 워크플로',
-      rows: [{ k: 'Next.js, React, TypeScript', v: 'web' }, { k: 'Supabase, ASP.NET, PostgreSQL', v: 'backend' }, { k: 'Git (Flow, Submodule)', v: 'vcs' }, { k: 'Claude Code', v: 'ai' }, { k: 'WebGL, UaaL, Native Bridge', v: 'embed' }] },
-  ] },
-
-  { key: '5', title: 'Contact', kind: 'contact', items: [
-    { label: 'email', value: 'devenvy100@gmail.com', cta: '메일 보내기', note: '가장 빠르게 답하는 채널입니다.', url: 'mailto:devenvy100@gmail.com' },
-    { label: 'github', value: 'github.com/pulppixel', cta: 'GitHub 열기', note: '작업물을 공개해 두었습니다.', url: 'https://github.com/pulppixel' },
-    { label: 'linkedin', value: 'in/hwankee-baik', cta: 'LinkedIn 열기', note: '경력을 시간순으로 정리해 두었습니다.', url: 'https://www.linkedin.com/in/hwankee-baik-272948266/' },
-  ] },
+// 연락처. 목록 패널이 아니라 프로필 화면과 셸의 contact, open 명령이 쓴다.
+export const CONTACTS: ContactItem[] = [
+  { label: 'email', value: 'devenvy100@gmail.com', cta: '', note: '', url: 'mailto:devenvy100@gmail.com' },
+  { label: 'github', value: 'github.com/pulppixel', cta: '', note: '', url: 'https://github.com/pulppixel' },
+  { label: 'linkedin', value: 'in/hwankee-baik', cta: '', note: '', url: 'https://www.linkedin.com/in/hwankee-baik-272948266/' },
 ];
 
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg

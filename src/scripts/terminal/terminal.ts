@@ -206,7 +206,8 @@ export class Terminal {
       sys.uptime = Math.floor(mm / 60) + ' hours, ' + (mm % 60) + ' mins';
       sys.res = Math.round(screen.width * dpr) + 'x' + Math.round(screen.height * dpr);
       sys.cpu = (sys.arch ? sys.arch + ', ' : '') + cores + ' threads';
-      sys.mem = Math.floor(total * 0.41) + 'MiB / ' + total + 'MiB';
+      // 사용량은 브라우저가 알려주지 않으므로 전체 용량만. 그것도 못 읽으면 줄을 빼는 게 진짜 neofetch 동작.
+      sys.mem = dm ? total + 'MiB' : '';
       sys.locale = (navigator.language || 'en-US') + ', ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
     } catch { /* noop */ }
 
@@ -537,14 +538,13 @@ export class Terminal {
         ${line('Host', sys.host)}
         ${line('Kernel', sys.kernel)}
         ${line('Uptime', sys.uptime)}
-        ${line('Packages', sys.packages)}
         ${line('Shell', sys.shell)}
         ${line('Resolution', sys.res)}
         ${line('WM', sys.wm)}
         ${line('Terminal', sys.term)}
         ${line('CPU', sys.cpu)}
         ${line('GPU', sys.gpu)}
-        ${line('Memory', sys.mem)}
+        ${sys.mem ? line('Memory', sys.mem) : ''}
         <div style="height:1.7em"></div>
         <div style="display:flex">${['#26233a', '#eb6f92', '#9ccfd8', '#f6c177', '#c4a7e7', '#ebbcba', '#31748f', '#e0def4'].map(cell).join('')}</div>
         <div style="display:flex">${['#403d52', '#f2718f', '#a6d8e0', '#f8cd8a', '#cfb4ec', '#f0c8c6', '#3c87a3', '#ffffff'].map(cell).join('')}</div>

@@ -20,7 +20,7 @@ Unity is the main engine (about 6 years, most shipped work). Unreal Engine is a 
 
 ## Operating Context
 
-- Home is a terminal: a shell first, then a LazyGit-style TUI with Profile, Projects, Experience, Skills, Contact.
+- Home is a terminal: a shell first, then a LazyGit-style TUI with Profile and Work (projects grouped by company; a company row shows role and period).
 - Each case study has its own page under `/projects/<slug>/`, rendered from `src/content/projects/<slug>.md`.
 - Five playable minigames under `/play/<key>/`, linked from the related project. They stay, but are not promoted on the home screen.
 

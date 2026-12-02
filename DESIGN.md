@@ -133,7 +133,7 @@ Two families with fixed roles.
 
 ## Layout
 
-- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column of panels (Profile, Projects, Experience) and a stage that takes the rest. Mobile puts panel tabs and item chips on top and the stage below.
+- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column with Profile and a Work list (projects grouped under each company, Bone Cloth on top, Personal last) and a stage that takes the rest. Mobile puts panel tabs and item chips on top and the stage below.
 - **Project page**: full-width hero (21:9, 4:3 on mobile) with name and one sub line over a bottom fade. Below, a single column up to 1040px: lead line, scenes separated by 96 to 160px, then credits (role, team, period, verified numbers, links) as a small grid, then prev and next.
 - 4px spacing grid; 12px panel gaps.
 

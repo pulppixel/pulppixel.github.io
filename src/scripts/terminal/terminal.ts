@@ -2,7 +2,7 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, BOOT, C, CONTACTS, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
+import { DATA, PROJECTS, JOBS, BOOT, C, CONTACTS, itemKind, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
 import { renderMd, isSceneMd } from './markdown';
 import { DETAIL_CSS, detailHero, detailCols, detailWide, type Fact } from './detail';
 
@@ -273,7 +273,7 @@ export class Terminal {
   }
 
   private command(c: string, arg: string, parts: string[]): Block | null {
-    const P = DATA[1].items as ProjectItem[], J = DATA[2].items as JobItem[], K = CONTACTS;
+    const P = PROJECTS, J = JOBS, K = CONTACTS;
     switch (c) {
       case 'help': return rows([
         [tk('Available commands', C.foam)], [tk(' ')],
@@ -357,14 +357,14 @@ export class Terminal {
   }
 
   private cmdProjects(): Block {
-    const P = DATA[1].items as ProjectItem[];
+    const P = PROJECTS;
     const r: Token[][] = [[tk('projects/', C.foam)], [tk(' ')]];
     P.forEach((p) => r.push([tk('  ' + pad(p.label, 16), C.foam), tk(p.period, C.dim)]));
     return rows(r);
   }
 
   private cmdGitLog(): Block {
-    const J = DATA[2].items as JobItem[];
+    const J = JOBS;
     const h = ['a3f91c2', '7d2e0bb', 'c14ff90', '19ab6de', 'f08c5a1'];
     const r: Token[][] = [];
     J.forEach((j, i) => {
@@ -381,7 +381,7 @@ export class Terminal {
 
   private cmdOpen(arg: string): Block | null {
     if (!arg) return rows([[tk('usage: open <name>   (eterna, github, email, linkedin)', C.dim)]]);
-    const P = DATA[1].items as ProjectItem[], K = CONTACTS;
+    const P = PROJECTS, K = CONTACTS;
     const proj = P.filter((x) => x.label === arg || x.label.indexOf(arg) === 0)[0];
     if (proj) { this.openPage(proj); return null; }
     const k = K.filter((x) => x.label === arg)[0];
@@ -414,14 +414,21 @@ export class Terminal {
   private reset(): void { this.bootTimers.forEach(clearTimeout); this.setState({ phase: 'shell', focus: 0, sels: [0, 0, 0, 0, 0] }); setTimeout(() => this.focusInput(), 30); }
   private focusPanel(pi: number): void { this.setState({ focus: pi }); }
   private move(d: number): void {
-    const s = this.state; const n = DATA[s.focus].items.length; const sels = s.sels.slice();
-    sels[s.focus] = Math.max(0, Math.min(n - 1, sels[s.focus] + d)); this.setState({ sels });
+    // 묶음 제목 줄은 건너뛴다.
+    const s = this.state; const items = DATA[s.focus].items; const sels = s.sels.slice();
+    let i = sels[s.focus] + d;
+    while (i >= 0 && i < items.length && itemKind(items[i]) === 'header') i += d;
+    if (i < 0 || i >= items.length) return;
+    sels[s.focus] = i; this.setState({ sels });
   }
-  private select(pi: number, ii: number): void { const sels = this.state.sels.slice(); sels[pi] = ii; this.setState({ focus: pi, sels }); }
+  private select(pi: number, ii: number): void {
+    if (itemKind(DATA[pi].items[ii]) === 'header') return;
+    const sels = this.state.sels.slice(); sels[pi] = ii; this.setState({ focus: pi, sels });
+  }
   private openCurrent(): void {
-    const panel = DATA[this.state.focus]; const it = panel.items[this.state.sels[this.state.focus]];
+    const it = DATA[this.state.focus].items[this.state.sels[this.state.focus]];
     if (!it) return;
-    if (panel.kind === 'project') { this.openPage(it as ProjectItem); return; }
+    if (itemKind(it) === 'project') { this.openPage(it as ProjectItem); return; }
     const url = (it as ContactItem).url;
     if (url) window.open(url, '_blank', 'noopener');
   }
@@ -436,7 +443,7 @@ export class Terminal {
     if (act === 'launch') { this.cancelDemo(); this.exec(''); }
     else if (act === 'focus') this.focusPanel(pi);
     else if (act === 'select') this.select(pi, ii);
-    else if (act === 'openMain') { const p = DATA[this.state.focus]; const it = p.items[this.state.sels[this.state.focus]]; if (p.kind === 'project') this.openPage(it as ProjectItem); }
+    else if (act === 'openMain') { const it = DATA[this.state.focus].items[this.state.sels[this.state.focus]]; if (itemKind(it) === 'project') this.openPage(it as ProjectItem); }
     else if (act === 'back') this.back();
     else if (act === 'close') this.closeWindow();
     else if (act === 'focusInput') this.focusInput();
@@ -590,17 +597,22 @@ export class Terminal {
       const focused = pi === focus;
       const titleColor = focused ? '#c4a7e7' : '#6e6a86', keyColor = focused ? '#c4a7e7' : '#524f67', border = focused ? '#c4a7e7' : '#403d52';
       const items = p.items.map((it, ii) => {
+        const k = itemKind(it);
+        // 회사 줄은 묶음의 머리, 프로젝트는 그 아래로 들여 쓴다. Personal 은 고를 수 없는 제목.
+        if (k === 'header') return `<div style="padding:10px 12px 4px 27px;font-size:11px;color:#6e6a86;letter-spacing:.02em">${esc((it as { label: string }).label)}</div>`;
         const sel = sels[pi] === ii; const activeSel = focused && sel;
+        const indent = p.kind === 'work' && k === 'project' && ii > 0 ? 'padding-left:14px;' : '';
+        const top = k === 'job' ? 'margin-top:6px;' : '';
         const bar = activeSel ? '▌' : ' ';
         const rowBg = activeSel ? 'rgba(156,207,216,.13)' : (sel ? 'rgba(110,106,134,.12)' : 'transparent');
-        const fg = activeSel ? '#e0def4' : (sel ? '#cdc9de' : '#908caa');
+        const fg = activeSel ? '#e0def4' : k === 'job' ? '#c4a7e7' : (sel ? '#cdc9de' : '#908caa');
         const metaColor = activeSel ? '#9ccfd8' : '#524f67';
         const icon = (it as { icon?: string }).icon || '';
         const meta = (it as { meta?: string }).meta || '';
         const label = (it as { label: string }).label;
-        return `<div data-act="select" data-pi="${pi}" data-ii="${ii}" style="display:flex;align-items:center;gap:8px;padding:4px 12px;cursor:pointer;background:${rowBg}">
+        return `<div data-act="select" data-pi="${pi}" data-ii="${ii}" style="display:flex;align-items:center;gap:8px;padding:4px 12px;${top}cursor:pointer;background:${rowBg}">
           <span style="flex:none;width:7px;color:#9ccfd8">${bar}</span>
-          <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${fg};font-weight:${activeSel ? '700' : '400'};font-size:13px">${icon ? esc(icon) + ' ' : ''}${esc(label)}</span>
+          <span style="flex:1;min-width:0;${indent}white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${fg};font-weight:${activeSel ? '700' : '400'};font-size:13px">${icon ? esc(icon) + ' ' : ''}${esc(label)}</span>
           <span style="flex:none;white-space:nowrap;font-size:11px;color:${metaColor}">${esc(meta)}</span>
         </div>`;
       }).join('');
@@ -618,7 +630,9 @@ export class Terminal {
         ${DATA.map((p, pi) => { const f = pi === focus; return `<div data-act="focus" data-pi="${pi}" style="flex:none;white-space:nowrap;border:1px solid ${f ? '#c4a7e7' : '#403d52'};border-radius:6px;padding:10px 14px;font-size:12px;color:${f ? '#c4a7e7' : '#6e6a86'};-webkit-tap-highlight-color:transparent"><span style="opacity:.6">${p.key}</span> ${esc(p.title)}</div>`; }).join('')}
       </div>
       <div id="t-mobile-items" data-keepscroll style="flex:none;display:flex;gap:8px;padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid #26233a">
-        ${DATA[focus].items.map((it, ii) => { const sel = sels[focus] === ii; const label = (it as { label: string }).label; return `<div data-act="select" data-pi="${focus}" data-ii="${ii}" style="flex:none;white-space:nowrap;border:1px solid ${sel ? '#c4a7e7' : '#403d52'};background:${sel ? '#c4a7e7' : '#1f1d2e'};border-radius:6px;padding:10px 14px;font-size:13px;color:${sel ? '#191724' : '#908caa'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }).join('')}
+        ${DATA[focus].items.map((it, ii) => { const sel = sels[focus] === ii; const label = (it as { label: string }).label; const k = itemKind(it);
+          if (k === 'header' || k === 'job') { const job = k === 'job'; return `<div ${job ? `data-act="select" data-pi="${focus}" data-ii="${ii}" ` : ''}style="flex:none;white-space:nowrap;align-self:center;margin-left:${ii ? 8 : 0}px;padding:10px 2px;font-size:12px;color:${job && sel ? '#e0def4' : job ? '#c4a7e7' : '#6e6a86'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }
+          return `<div data-act="select" data-pi="${focus}" data-ii="${ii}" style="flex:none;white-space:nowrap;border:1px solid ${sel ? '#c4a7e7' : '#403d52'};background:${sel ? '#c4a7e7' : '#1f1d2e'};border-radius:6px;padding:10px 14px;font-size:13px;color:${sel ? '#191724' : '#908caa'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }).join('')}
       </div>`;
 
     return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;animation:${this.anim ? 'pop .32s ease both' : 'none'}">
@@ -634,7 +648,7 @@ export class Terminal {
   }
 
   private viewMain(): string {
-    const s = this.state; const panel = DATA[s.focus]; const it = panel.items[s.sels[s.focus]]; const kind = panel.kind;
+    const s = this.state; const panel = DATA[s.focus]; const it = panel.items[s.sels[s.focus]]; const kind = panel.kind === 'profile' ? 'profile' : itemKind(it);
     const viewTitle = kind === 'profile' ? 'README'
       : kind === 'project' ? (it as ProjectItem).label + '.md'
       : (it as JobItem).company;

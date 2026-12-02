@@ -1,7 +1,7 @@
 ---
 // 프로젝트 상세 페이지. 틀은 터미널 인앱 상세와 같은 detail.ts(시안 B2):
 // 풀폭 히어로 위에 이름과 한 줄 설명, 아래 왼쪽 칸에 역할, 팀, 기간, 스택, 링크, 오른쪽에 본문.
-import { DATA, type ProjectItem } from '../scripts/terminal/data';
+import { PROJECTS } from '../scripts/terminal/data';
 import { DETAIL_CSS, detailHero, factItems } from '../scripts/terminal/detail';
 
 interface Props {
@@ -48,7 +48,7 @@ const prev = currentIdx > 0 ? projectOrder[currentIdx - 1] : null;
 const next = currentIdx >= 0 && currentIdx < projectOrder.length - 1 ? projectOrder[currentIdx + 1] : null;
 
 // 홈 목록 항목(이름, 한 줄 설명, 포스터, 미니게임)은 data.ts 하나에서 가져온다.
-const item = (DATA[1].items as ProjectItem[]).find(p => p.url === `/projects/${currentSlug}/`);
+const item = PROJECTS.find(p => p.url === `/projects/${currentSlug}/`);
 const name = item ? item.name : title.split(' - ')[0];
 const sub = item ? item.sub : subtitle;
 const allLinks = [

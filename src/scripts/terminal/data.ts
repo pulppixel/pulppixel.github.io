@@ -43,19 +43,26 @@ export interface ContactItem {
   value: string; cta: string; note: string; url: string;
 }
 export interface ProfileItem { icon?: string; label: string; meta?: string; }
+// 목록 안의 묶음 제목. 고를 수 없는 줄.
+export interface HeaderItem { label: string; meta?: string; header: true }
 
-export type PanelKind = 'profile' | 'project' | 'job' | 'skill' | 'contact';
-export interface Panel {
-  key: string; title: string; kind: PanelKind;
-  items: (ProfileItem | ProjectItem | JobItem | SkillItem | ContactItem)[];
+export type PanelKind = 'profile' | 'work';
+export type ListItem = ProfileItem | ProjectItem | JobItem | HeaderItem;
+export interface Panel { key: string; title: string; kind: PanelKind; items: ListItem[] }
+
+// 줄 하나가 무엇인지: 회사(job), 프로젝트(project), 묶음 제목(header), 그 밖(profile).
+export function itemKind(it: ListItem | undefined): 'job' | 'project' | 'header' | 'profile' {
+  if (!it) return 'profile';
+  if ((it as HeaderItem).header) return 'header';
+  if ((it as JobItem).company !== undefined) return 'job';
+  if ((it as ProjectItem).name !== undefined) return 'project';
+  return 'profile';
 }
 
 const I = C.iris, G = C.gold, F = C.foam, L = C.love, R = C.rose;
 
-export const DATA: Panel[] = [
-  { key: '1', title: 'Profile', kind: 'profile', items: [{ label: 'whoami' }] },
-
-  { key: '2', title: 'Projects', kind: 'project', items: [
+// 프로젝트 원본. 순서는 셸의 projects 명령에 쓰인다. 홈 목록 순서는 아래 WORK 가 정한다.
+export const PROJECTS: ProjectItem[] = [
     { label: 'bone-cloth', meta: '26.10', name: 'Bone Cloth', sub: 'Godot 4 천 시뮬레이션 애드온', period: '2026.10 - 현재', badge: 'OSS', badgeColor: F,
       desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고 Godot Asset Store에서 445번 다운로드됐습니다.',
       stack: ['Godot 4', 'C++', 'GDExtension'],
@@ -143,9 +150,10 @@ export const DATA: Panel[] = [
       stack: ['Next.js', 'Supabase', 'MindAR.js', 'WebAR', 'TypeScript'],
       points: ['MindAR 이미지 트래킹', '작품과 영상을 등록하는 CMS', 'QR로 바로 여는 모바일 AR 뷰어'],
       url: 'https://peekar.kr' },
-  ] },
+];
 
-  { key: '3', title: 'Experience', kind: 'job', items: [
+// 경력. 홈 목록에서는 회사 줄이 되고 그 아래에 프로젝트가 들어간다.
+export const JOBS: JobItem[] = [
     { label: 'Culturelit', meta: '26', company: 'Culturelit (컬처릿)', role: 'Unreal Engine Developer (선임)', period: '2026.08 - 2026.12', dur: '5M',
       desc: 'Unreal Engine을 커스터마이징해 공장 디지털 트윈을 만들었습니다. 개발 전반에 AI 코딩 도구를 썼습니다.',
       points: ['Factory Digital Twin'] },
@@ -161,7 +169,6 @@ export const DATA: Panel[] = [
     { label: 'VVR', meta: '20-21', company: 'VVR', role: 'Unity XR Developer (초기 1인)', period: '2020.01 - 2021.06', dur: '1Y 6M',
       desc: '초기 1인 개발자로 XR 유아 교육 콘텐츠를 제품으로 만들었습니다.',
       points: ['SPODY'] },
-  ] },
 ];
 
 // 연락처. 목록 패널이 아니라 프로필 화면과 셸의 contact, open 명령이 쓴다.
@@ -173,12 +180,30 @@ export const CONTACTS: ContactItem[] = [
 
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
 const POSTER = ['eterna', 'reiw', 'iw-zombie', 'nine-to-six', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
-for (const it of DATA[1].items as ProjectItem[]) {
+for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
 }
 
-export const PROJECT_COUNT = DATA[1].items.length;
-export const COMPANY_COUNT = DATA[2].items.length;
+export const PROJECT_COUNT = PROJECTS.length;
+export const COMPANY_COUNT = JOBS.length;
+
+// 홈 왼쪽 목록: 회사별로 묶는다. Bone Cloth 는 맨 위, 회사 밖 작업은 맨 아래 Personal 묶음.
+const P = (l: string): ProjectItem => PROJECTS.filter((p) => p.label === l)[0];
+const J = (l: string): JobItem => JOBS.filter((j) => j.label === l)[0];
+const WORK: ListItem[] = [
+  P('bone-cloth'),
+  J('Culturelit'), P('digital-twin'),
+  J('VOYAGER'), P('eterna'), P('reiw'), P('iw-zombie'),
+  J('VERS.'), P('nine-to-six'), P('stelsi'), P('stelsi-wallet'),
+  J('Math Master'), P('math-master'),
+  J('VVR'), P('spody'),
+  { label: 'Personal', header: true }, P('nomads'), P('ruby'), P('ieum'), P('peekar'),
+];
+
+export const DATA: Panel[] = [
+  { key: '1', title: 'Profile', kind: 'profile', items: [{ label: 'whoami' }] },
+  { key: '2', title: 'Work', kind: 'work', items: WORK },
+];
 
 export const BOOT = [
   { t: '❯', m: 'pulppixel', c: C.white },

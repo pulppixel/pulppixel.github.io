@@ -4,13 +4,13 @@
 
 전제 조건이 하나 있었습니다. IW라는 서비스가 이미 운영 중이었고, 우리가 만드는 것은 그 안에 들어갈 게임이었습니다. 그래서 게임을 별도 서브모듈로 개발하고 완성 단계에서 본 서비스에 병합하는 구조로 진행됐습니다.
 
-![IW Zombie - 캠프파이어 논의 단계. 채팅 UI와 스티커, 음성 채팅이 통합된 화면](/images/iw_chat1.png)
+![IW Zombie - 캠프파이어 논의 단계. 채팅 UI와 스티커, 음성 채팅이 통합된 화면](/images/iw_chat1.jpg)
 
 ## 5단계 게임 루프 - Server-side FSM
 
 탐색 → 방어 → 식사 → 논의 → 생존 판정으로 이어지는 게임의 뼈대입니다. `BaseZombieState`를 베이스로 Exploration / Defense / HaveMeal / Discussion / SurvivalResult 5개 상태 + CutScene / GameEnd 2개 상태로 분기했습니다. Dedicated Server 환경에서 상태 전이를 서버가 일관되게 관리하고, 클라이언트는 상태 브로드캐스트를 받아 렌더링만 담당하는 구조로 분리했습니다. 각 단계의 전투 로직과 UI(인벤토리, 채팅, 논의 팝업)도 함께 구현했습니다.
 
-![IW Zombie - 식사 단계. 플레이어가 성공적으로 식사하는 장면](/images/iw_scene.png)
+![IW Zombie - 식사 단계. 플레이어가 성공적으로 식사하는 장면](/images/iw_scene.jpg)
 
 ## 채팅 - Tencent IM 첫 도입
 
@@ -18,7 +18,7 @@
 
 4개 클라이언트에서 World / Team / Attraction 채팅이 동시에 동작하는 모습입니다.
 
-![IW Zombie - 4개 클라이언트에서 World, Team, Attraction 채팅이 동시에 동기화되는 화면](/images/iw_chat7.png)
+![IW Zombie - 4개 클라이언트에서 World, Team, Attraction 채팅이 동시에 동기화되는 화면](/images/iw_chat7.jpg)
 
 ## AI NPC - Behavior Tree
 
@@ -28,7 +28,7 @@
 
 좀비 스폰/소멸 빈도가 높아 GC와 네트워크 오버헤드가 체감될 수 있는 환경이었습니다. Netcode 풀 핸들러(NetworkObjectPool)를 직접 만들어 오브젝트를 재사용했고, 같은 이유로 3D 사운드도 풀링 시스템을 설계해 재생 시마다 발생하는 생성 비용을 없앴습니다.
 
-![IW Zombie - 3D 사운드 풀링. ZombieSfxItem이 풀링되어 AudioSource 범위가 시각적으로 표시된 에디터 화면](/images/iw_sfxpool.png)
+![IW Zombie - 3D 사운드 풀링. ZombieSfxItem이 풀링되어 AudioSource 범위가 시각적으로 표시된 에디터 화면](/images/iw_sfxpool.jpg)
 
 5단계 루프를 반복 검증해야 하는 팀을 위해 치트 시스템을 범용으로 설계했습니다. 모든 치트 명령을 `e_ZombieShortCutCommand` enum 하나로 모아 IDE 자동완성과 타입 안전성을 확보하고, 문자열 prefix로 적용 범위를 분리(`/t`는 팀, `/a`는 모두, 기본은 본인)했습니다. `hp++5`, `weapon--3` 같은 parameterized 명령은 일반 명령보다 먼저 파싱하고, 실제 실행은 ServerRpc로 돌려서 치팅을 구조적으로 막았습니다.
 

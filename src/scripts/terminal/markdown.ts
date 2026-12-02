@@ -5,7 +5,7 @@
 //   ## 제목 / ### 소제목        섹션 헤딩 (# 프리픽스)
 //   본문 단락                    빈 줄로 구분, **굵게** `코드` [링크](url) 인라인
 //   - 항목 / * 항목              › 불릿 리스트
-//   ![alt](/images/x.png)       이미지
+//   ![alt](/images/x.jpg)       이미지
 //   ::youtube VIDEOID 제목...     유튜브 임베드(iframe)
 //   > 인용                       blockquote
 

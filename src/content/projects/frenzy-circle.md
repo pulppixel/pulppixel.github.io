@@ -4,7 +4,7 @@
 
 엔진은 팀이 가장 빠르게 결과물을 낼 수 있는 Unity WebGL을 택했습니다.
 
-![Nine to Six - 회전하는 원에서 검정 부분을 피하며 점프하는 게임플레이. 페페 밈 테마 적용](/images/ninetosix.png)
+![Nine to Six - 회전하는 원에서 검정 부분을 피하며 점프하는 게임플레이. 페페 밈 테마 적용](/images/ninetosix.jpg)
 
 ::youtube fYx2dJQ6uCs Nine to Six - 게임플레이
 

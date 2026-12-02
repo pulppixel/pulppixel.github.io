@@ -6,7 +6,7 @@ IW Zombie에서 팀 최초로 도입했던 Tencent IM 채팅을, 약 40명 규�
 
 Tencent IM 기반 채팅을 채널 분리부터 구조적으로 다시 세웠습니다. 다수 유저가 동시에 접속하는 환경을 전제로 부하 테스트까지 진행해 재설계의 유효성을 확인했습니다.
 
-![REIW 채팅 시스템 - 채널별 분리, 음성 메시지, 3D 월드와 통합된 UI](/images/re_chat1.png)
+![REIW 채팅 시스템 - 채널별 분리, 음성 메시지, 3D 월드와 통합된 UI](/images/re_chat1.jpg)
 
 ::youtube -YoK5RMqHQ4 REIW - 시스템 채팅 동작
 
@@ -25,7 +25,7 @@ MMO/메타버스 하우징은 "배치는 직관적이어야 하고, 충돌은 �
 - 편집 중 상태는 `Stack<ObjectData>` 두 개(`_undoStack` / `_redoStack`)로 Undo / Redo 관리. Ctrl+Z / Ctrl+Y 입력
 - `HousingEditor`, `HousingObject` 모두 `partial class`로 기능별 분리(Snapper / Adjustment / Property). 한 파일이 비대해지는 걸 구조로 차단
 
-![REIW 하우징 - 건축 블록 배치, 회전, 수직 이동 UI](/images/re_housing1.png)
+![REIW 하우징 - 건축 블록 배치, 회전, 수직 이동 UI](/images/re_housing1.jpg)
 
 ## DataTable 통합 에디터 툴
 

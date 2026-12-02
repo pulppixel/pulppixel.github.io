@@ -2,7 +2,7 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, BOOT, C, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
+import { DATA, BOOT, C, PROJECT_COUNT, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
 import { renderMd } from './markdown';
 
 // 프로젝트 상세 본문(.md) — 빌드 시 raw 문자열로 번들. astro 상세 페이지의 본문과 같은 소스.
@@ -406,7 +406,8 @@ export class Terminal {
     this.setState({ phase: 'boot', bootLines: [] });
     this.bootTimers = [];
     BOOT.forEach((l, i) => this.bootTimers.push(window.setTimeout(() => { this.state.bootLines = [...this.state.bootLines, l]; this.render(); }, 120 + i * 180)));
-    this.bootTimers.push(window.setTimeout(() => this.setState({ phase: 'tui' }), 120 + BOOT.length * 180 + 350));
+    // 목록 화면은 Projects 패널 첫 항목에서 시작: 첫 화면이 영상이 되도록.
+    this.bootTimers.push(window.setTimeout(() => this.setState({ phase: 'tui', focus: 1 }), 120 + BOOT.length * 180 + 350));
   }
   private reset(): void { this.bootTimers.forEach(clearTimeout); this.setState({ phase: 'shell', focus: 0, sels: [0, 0, 0, 0, 0] }); setTimeout(() => this.focusInput(), 30); }
   private focusPanel(pi: number): void { this.setState({ focus: pi }); }
@@ -644,6 +645,12 @@ export class Terminal {
       : (it as ContactItem).label;
     const path = kind === 'profile' ? '~/portfolio' : '~/portfolio/' + panel.title.toLowerCase() + '/' + (it as { label: string }).label;
 
+    // 프로젝트는 패널 전체가 영상/이미지 화면(B2). 탭 제목만 테두리 위에 얹는다.
+    if (kind === 'project') {
+      return `<div style="position:absolute;top:-8px;left:12px;z-index:2;background:#191724;padding:0 8px;font-size:11px;color:#9ccfd8">${esc(viewTitle)}</div>
+        <div style="flex:1;min-height:0;position:relative;overflow:hidden;border-radius:7px;background:#0e0d14">${this.viewStage(it as ProjectItem)}</div>`;
+    }
+
     let inner = '';
     if (kind === 'profile') inner = this.viewProfile();
     else if (kind === 'project') inner = this.viewMainProject(it as ProjectItem);
@@ -660,11 +667,36 @@ export class Terminal {
 
   private viewProfile(): string {
     const chip = (t: string, c: string) => `<span style="border:1px solid #26233a;border-radius:6px;padding:4px 12px;color:${c}">${t}</span>`;
-    return `<h1 style="font-size:clamp(1.7rem,4vw,2.7rem);color:#e0def4;line-height:1.08;letter-spacing:-.01em">백환기 <span style="color:#6e6a86;font-weight:400;font-size:.55em">/ Hwankee Baik</span></h1>
+    return `<h1 class="sans" style="font-size:clamp(32px,4.4vw,48px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">백환기 <span style="color:#6e6a86;font-weight:500;font-size:.5em;letter-spacing:-.01em">Hwankee Baik</span></h1>
       <div style="margin-top:8px;color:#c4a7e7;font-size:13px">Game Client Engineer</div>
-      <p style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.9;font-size:14px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>
+      <p class="sans" style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:12px">
         ${chip('Unity', '#9ccfd8')}${chip('Unreal 5', '#c4a7e7')}${chip('Godot 4', '#ebbcba')}${chip('Flutter', '#f6c177')}${chip('Next.js', '#9ccfd8')}${chip('WebAR', '#eb6f92')}
+      </div>`;
+  }
+
+  // 반복 클립은 모션 줄이기, 데이터 절약 설정이면 포스터만.
+  private quietMedia(): boolean {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!(conn && conn.saveData);
+  }
+
+  private viewStage(it: ProjectItem): string {
+    const m = it.media;
+    const fill = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + ((m && m.pos) || '50% 50%');
+    const media = !m
+      ? `<div class="sans" aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px 24px 120px;text-align:center;font-weight:800;font-size:clamp(44px,8vw,112px);line-height:1;letter-spacing:-.04em;color:#26233a">${esc(it.name)}</div>`
+      : m.clip && !this.quietMedia()
+        ? `<video src="${esc(m.clip)}" poster="${esc(m.poster)}" autoplay muted loop playsinline preload="auto" style="${fill}"></video>`
+        : `<img src="${esc(m.poster)}" alt="" style="${fill}">`;
+    const key = this.state.isMobile ? '' : `<span style="color:#6e6a86;font-weight:400">enter</span>`;
+    return `${media}
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:96px clamp(20px,3vw,32px) clamp(20px,3vw,28px);background:linear-gradient(rgba(14,13,20,0),rgba(14,13,20,.92));display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div class="sans" style="min-width:0">
+          <h1 style="font-size:clamp(28px,3.4vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.03em;color:#e0def4">${esc(it.name)}</h1>
+          <div style="margin-top:6px;font-size:15px;color:#cdc9de">${esc(it.sub)}</div>
+        </div>
+        <button data-act="openMain" style="all:unset;cursor:pointer;flex:none;display:inline-flex;gap:10px;align-items:center;padding:9px 16px;border:1px solid #403d52;border-radius:8px;background:rgba(25,23,36,.78);color:#e0def4;font-size:12px;font-weight:700">${key}<span class="sans">상세 보기</span></button>
       </div>`;
   }
 
@@ -688,10 +720,10 @@ export class Terminal {
   }
 
   private viewMainJob(it: JobItem): string {
-    return `<h1 style="font-size:clamp(1.5rem,3.4vw,2.3rem);color:#e0def4;line-height:1.1">${esc(it.company)}</h1>
-      <div style="margin-top:8px;color:#c4a7e7;font-size:14px">${esc(it.role)}</div>
+    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.company)}</h1>
+      <div style="margin-top:8px;color:#c4a7e7;font-size:13px">${esc(it.role)}</div>
       <div style="margin-top:4px;font-size:12px;color:#6e6a86">${esc(it.period)} (${esc(it.dur)})</div>
-      <p style="margin-top:24px;max-width:64ch;color:#cdc9de;line-height:1.9;font-size:14px">${esc(it.desc)}</p>
+      <p class="sans" style="margin-top:24px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">${esc(it.desc)}</p>
       <div style="margin-top:28px;font-size:11px;color:#9ccfd8;letter-spacing:.14em">PROJECTS</div>
       <div style="margin-top:12px;font-size:13px;color:#cdc9de;line-height:1.7">
         ${it.points.map((p) => `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="color:#f6c177;flex:none">-</span><span>${esc(p)}</span></div>`).join('')}
@@ -706,9 +738,9 @@ export class Terminal {
   }
 
   private viewMainContact(it: ContactItem): string {
-    return `<h1 style="font-size:clamp(1.5rem,3.4vw,2.3rem);color:#e0def4;line-height:1.1">${esc(it.label)}</h1>
+    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.label)}</h1>
       <div style="margin-top:12px;font-size:14px;color:#9ccfd8;word-break:break-all">${esc(it.value)}</div>
-      <p style="margin-top:16px;max-width:54ch;color:#cdc9de;line-height:1.9;font-size:14px">${esc(it.note)}</p>
+      <p class="sans" style="margin-top:16px;max-width:54ch;color:#cdc9de;line-height:1.75;font-size:15px">${esc(it.note)}</p>
       <a href="${esc(it.url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-top:28px;background:#9ccfd8;color:#191724;padding:10px 18px;border-radius:8px;font-size:12px;letter-spacing:.04em;font-weight:700">${esc(it.cta)}</a>`;
   }
 
@@ -718,7 +750,7 @@ export class Terminal {
       : `<span><span style="color:#908caa">jk</span> 이동</span><span><span style="color:#908caa">enter</span> 열기</span><span><span style="color:#908caa">q</span> 셸</span>`;
     return `<div style="flex:none;display:flex;align-items:center;gap:0;height:30px;background:#1f1d2e;border-top:1px solid #16141f;font-size:12px;overflow:hidden">
       <span style="background:#c4a7e7;color:#191724;height:100%;display:flex;align-items:center;padding:0 12px;font-weight:700;white-space:nowrap"> main</span>
-      <span style="color:#6e6a86;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap"><span>13 projects</span><span>6y</span></span>
+      <span style="color:#6e6a86;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap"><span>${PROJECT_COUNT} projects</span><span>6y</span></span>
       <span style="flex:1"></span>
       <span style="color:#524f67;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap">
         ${hints}

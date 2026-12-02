@@ -23,6 +23,8 @@ export interface ProjectItem {
   badge: string; badgeColor: string;
   desc: string; stack: string[]; points: string[];
   url?: string; play?: string; long?: ProjectLong;
+  // 홈 오른쪽 화면. poster 는 1280px JPEG, clip 은 6~10초 소리 없는 반복 영상(1~2MB). 없으면 이름만 크게.
+  media?: { poster: string; clip?: string; pos?: string };
 }
 export interface JobItem {
   icon?: string; label: string; meta: string;
@@ -51,6 +53,12 @@ export const DATA: Panel[] = [
   { key: '1', title: 'Profile', kind: 'profile', items: [{ label: 'whoami' }] },
 
   { key: '2', title: 'Projects', kind: 'project', items: [
+    { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,
+      desc: 'Unreal Engine을 커스터마이징해 공장의 CCTV, LiDAR, 작업 흐름을 시뮬레이션했습니다.',
+      stack: ['Unreal Engine 5', 'MQTT'],
+      points: ['CCTV, LiDAR 센서 시뮬레이션', '시나리오 블록으로 작업 흐름 구성', 'AI 학습용 합성 데이터 생성'],
+      media: { poster: '/media/digital-twin.jpg', clip: '/media/digital-twin.mp4', pos: '100% 50%' } },
+
     { label: 'eterna', meta: '25.11', name: 'ETERNA', sub: '디스코드형 실시간 커뮤니티', period: '2025.11 - 2026.04', badge: 'ARCHITECT', badgeColor: I,
       desc: '커뮤니티 "아고라"의 소셜 기능 전체를 아키텍처 설계부터 단독으로 맡았습니다.',
       stack: ['Unity', 'C#', 'R3', 'UniTask', 'Tencent IM', 'FlatBuffers'],
@@ -158,9 +166,18 @@ export const DATA: Panel[] = [
   ] },
 ];
 
+// 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
+const POSTER = ['eterna', 'reiw', 'iw-zombie', 'nine-to-six', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
+for (const it of DATA[1].items as ProjectItem[]) {
+  if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
+}
+
+export const PROJECT_COUNT = DATA[1].items.length;
+export const COMPANY_COUNT = DATA[2].items.length;
+
 export const BOOT = [
   { t: '❯', m: 'pulppixel', c: C.white },
   { t: '·', m: 'opening repository ~/portfolio', c: '#908caa' },
-  { t: '·', m: 'loading refs: 13 projects, 5 companies', c: '#908caa' },
+  { t: '·', m: `loading refs: ${PROJECT_COUNT} projects, ${COMPANY_COUNT} companies`, c: '#908caa' },
   { t: 'ok', m: 'ready', c: C.foam },
 ];

@@ -36,10 +36,11 @@ const og = 'https://pulppixel.github.io/og.png?v=2';
   <link href="https://cdn.jsdelivr.net/npm/d2coding@1.3.2/d2coding-subset.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code/400.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code/700.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
   <style is:global>
     /* 터미널 DOM 은 JS(innerHTML) 로 주입되므로 스코프드 스타일이 닿지 않는다 — 전역으로 선언 */
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { background: #13111c; height: 100%; }
+    html, body { background: #100f17; height: 100%; }
     a { color: inherit; text-decoration: none; }
     ::selection { background: #c4a7e7; color: #191724; }
     @keyframes blink { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -59,12 +60,11 @@ const og = 'https://pulppixel.github.io/og.png?v=2';
       -webkit-font-smoothing: antialiased;
       /* 실제 터미널처럼 합자 끔: '---' 가 실선으로, '->' 가 화살표로 이어지지 않게 */
       font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0;
-      background:
-        radial-gradient(60% 50% at 80% 8%, rgba(196,167,231,.32) 0%, rgba(196,167,231,0) 60%),
-        radial-gradient(55% 48% at 14% 90%, rgba(122,162,247,.20) 0%, rgba(122,162,247,0) 58%),
-        radial-gradient(46% 42% at 92% 95%, rgba(235,188,186,.13) 0%, rgba(235,188,186,0) 62%),
-        linear-gradient(150deg, #241d3a 0%, #1a1626 46%, #100e18 100%);
+      background: #100f17;
     }
+    /* 한국어 문장과 큰 이름은 Pretendard. 고정폭은 목록, 라벨, 키, 경로에만. */
+    .sans { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; word-break: keep-all; }
+    button:focus-visible, [data-act]:focus-visible { outline: 1px solid #9ccfd8; outline-offset: 2px; }
     /* no-JS 폴백 */
     .noscript-fallback { max-width: 720px; margin: 0 auto; padding: 48px 24px; color: #cdc9de; font-family: 'JetBrains Mono', monospace; line-height: 1.8; }
     .noscript-fallback h1 { color: #e0def4; font-size: 1.8rem; margin-bottom: 8px; }

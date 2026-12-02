@@ -57,12 +57,12 @@ export const DATA: Panel[] = [
 
   { key: '2', title: 'Projects', kind: 'project', items: [
     { label: 'bone-cloth', meta: '26.10', name: 'Bone Cloth', sub: 'Godot 4 천 시뮬레이션 애드온', period: '2026.10 - 현재', badge: 'OSS', badgeColor: F,
-      desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고, 첫 릴리스 후 한 달 동안 620번 다운로드됐습니다.',
+      desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고, Godot Asset Store에서 445번 다운로드됐습니다.',
       stack: ['Godot 4', 'C++', 'GDExtension'],
-      points: ['머리카락, 치마, 꼬리, 망토 시뮬레이션', '충돌, 바람, 원심력, 메시 모드', 'Asset Store 445회, GitHub 175회 다운로드'],
+      points: ['머리카락, 치마, 꼬리, 망토 시뮬레이션', 'KawaiiPhysics 솔버 이식, Godot 쪽 설계는 새로', 'Asset Store 다운로드 445회'],
       url: '/projects/bone-cloth/',
       media: { poster: '/media/bone-cloth-hero.jpg', clip: '/media/bone-cloth-hero.mp4' },
-      extra: [{ k: 'downloads', v: '620 (Asset Store 445, GitHub 175)' }, { k: 'github', v: '별 61개' }],
+      extra: [{ k: 'downloads', v: 'Asset Store 445' }, { k: 'github', v: '별 61개' }],
       links: [{ label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' }, { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' }] },
 
     { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,

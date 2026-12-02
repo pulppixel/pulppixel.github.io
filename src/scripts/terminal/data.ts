@@ -78,18 +78,6 @@ export const DATA: Panel[] = [
       points: ['Service / Repository / State 3계층 아키텍처', '아고라 생성, 알림, 검색, 권한', '크로스플랫폼 STT, 한글 조합 InputField'],
       url: '/projects/eterna/' },
 
-    { label: 'ieum', meta: '26.03', name: '이음작명소', sub: '신생아 작명 웹서비스', period: '2026.03 - 현재', badge: 'LIVE', badgeColor: F,
-      desc: '훈민정음 해례본의 원리로 이름을 짓고 그 근거를 보여주는 작명 서비스입니다.',
-      stack: ['Next.js', 'React', '.NET', 'TypeScript', 'PostgreSQL'],
-      points: ['같은 정보에는 언제나 같은 결과', '결제, 온보딩, 운영'],
-      url: 'https://ieum-name.kr' },
-
-    { label: 'peekar', meta: '26.04', name: 'PEEKAR', sub: 'WebAR 갤러리 플랫폼', period: '2026.04 - 현재', badge: 'B2B', badgeColor: L,
-      desc: '작품을 카메라로 비추면 등록된 영상이 겹쳐 재생되는 앱 설치 없는 WebAR 갤러리입니다.',
-      stack: ['Next.js', 'Supabase', 'MindAR.js', 'WebAR', 'TypeScript'],
-      points: ['MindAR 이미지 트래킹', '작품과 영상을 등록하는 CMS', 'QR로 바로 여는 모바일 AR 뷰어'],
-      url: 'https://peekar.kr' },
-
     { label: 'reiw', meta: '25.06', name: 'REIW', sub: '3D 메타버스', period: '2025.06 - 2025.11', badge: 'SUB-LEAD', badgeColor: F,
       desc: '약 40명이 만드는 메타버스에서 채팅을 처음부터 다시 설계하고 하우징과 팀이 함께 쓰는 데이터 도구를 만들었습니다.',
       stack: ['Unity', 'C#', 'R3', 'UniTask', 'DOTween'],
@@ -114,7 +102,7 @@ export const DATA: Panel[] = [
       points: ['Bink2 인게임 영상 재생', '큐브맵 6면을 360 파노라마로 바꾸는 촬영 툴', '외주 개발사 일정, 품질 관리'],
       url: '/projects/stelsi/' },
 
-    { label: 'nomads', meta: '23.06', name: 'Nomads Planet', sub: '멀티플레이어 메타버스', period: '2023.06 - 2023.09', badge: 'AWARD', badgeColor: L,
+    { label: 'nomads', meta: '23.06', name: 'Nomads Planet', sub: '멀티플레이어 메타버스 (개인 프로젝트)', period: '2023.06 - 2023.09', badge: 'AWARD', badgeColor: L,
       desc: '매치메이킹부터 Linux Dedicated Server까지 멀티플레이 인프라를 혼자 3개월에 구축해 2023 K-메타버스 경진대회 장려상을 받았습니다.',
       stack: ['Unity', 'C#', 'Netcode', 'Vivox'],
       points: ['K-메타버스 경진대회 장려상', 'Matchmaker, Backfill 직접 구현', 'NPC 교통 FSM, 실시간 리더보드'],
@@ -126,7 +114,7 @@ export const DATA: Panel[] = [
       points: ['MVP 비교로 Flutter 전환 결정', 'BIP39/44 HD 지갑, ERC-20, NFT', 'SecureStorage 암호화'],
       url: '/projects/stelsi-wallet/' },
 
-    { label: 'math-master', meta: '21.06', name: 'Math Master', sub: '초등 수학 라이브 서비스', period: '2021.06 - 2022.06', badge: 'LIVE', badgeColor: F,
+    { label: 'math-master', meta: '21.06', name: '일프로연산', sub: '초등 수학 라이브 서비스', period: '2021.06 - 2022.06', badge: 'LIVE', badgeColor: F,
       desc: 'SKT ZEM 기본앱에 선정된 초등 수학 앱에서 문제 자동 생성과 연산 스테이지를 맡았고 제 스테이지가 사내 우수 스테이지로 뽑혔습니다.',
       stack: ['Unity', 'C#', 'UGUI', 'UniRx'],
       points: ['분수 도메인 타입 (연산, 약분, 채점)', '미로 생성과 A* 탐색', '자체 Tween 라이브러리'],
@@ -143,6 +131,18 @@ export const DATA: Panel[] = [
       stack: ['Unity', 'C#', 'NavMesh', 'Timeline'],
       points: ['5-state FSM 플레이어 컨트롤러', '콤보 전투와 스킬 3종', 'NavMesh AI, ScriptableObject 인벤토리'],
       url: '/projects/ruby-adventure/', play: '/play/ruby/' },
+
+    { label: 'ieum', meta: '26.03', name: '이음작명소', sub: '신생아 작명 웹서비스', period: '2026.03 - 현재', badge: 'LIVE', badgeColor: F,
+      desc: '훈민정음 해례본의 원리로 이름을 짓고 그 근거를 보여주는 작명 서비스입니다.',
+      stack: ['Next.js', 'React', '.NET', 'TypeScript', 'PostgreSQL'],
+      points: ['같은 정보에는 언제나 같은 결과', '결제, 온보딩, 운영'],
+      url: 'https://ieum-name.kr' },
+
+    { label: 'peekar', meta: '26.04', name: 'PEEKAR', sub: 'WebAR 갤러리 플랫폼', period: '2026.04 - 현재', badge: 'B2B', badgeColor: L,
+      desc: '작품을 카메라로 비추면 등록된 영상이 겹쳐 재생되는 앱 설치 없는 WebAR 갤러리입니다.',
+      stack: ['Next.js', 'Supabase', 'MindAR.js', 'WebAR', 'TypeScript'],
+      points: ['MindAR 이미지 트래킹', '작품과 영상을 등록하는 CMS', 'QR로 바로 여는 모바일 AR 뷰어'],
+      url: 'https://peekar.kr' },
   ] },
 
   { key: '3', title: 'Experience', kind: 'job', items: [

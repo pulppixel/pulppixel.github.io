@@ -1,6 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { renderMd } from '../../scripts/terminal/markdown';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
 import body from '../../content/projects/frenzy-circle.md?raw';
 ---
 
@@ -13,6 +13,7 @@ import body from '../../content/projects/frenzy-circle.md?raw';
     team="3인 (클라이언트, 백엔드, 아트)"
     tags={['Unity', 'C#', 'WebGL', 'RESTful API', 'AWS']}
     badge="3인"
+    wide={isSceneMd(body)}
 >
   <Fragment set:html={renderMd(body)} />
 </ProjectLayout>

@@ -1,6 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { renderMd } from '../../scripts/terminal/markdown';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
 import body from '../../content/projects/ruby-adventure.md?raw';
 ---
 
@@ -16,6 +16,7 @@ import body from '../../content/projects/ruby-adventure.md?raw';
       { label: 'YouTube', url: 'https://youtube.com/playlist?list=PLUkUNnTP7B0J-yPCv_mcniMEN9127LwC4' },
     ]}
     badge="우수상"
+    wide={isSceneMd(body)}
 >
   <Fragment set:html={renderMd(body)} />
 </ProjectLayout>

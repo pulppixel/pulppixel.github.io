@@ -1,6 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { renderMd } from '../../scripts/terminal/markdown';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
 import body from '../../content/projects/stelsi-wallet.md?raw';
 ---
 
@@ -13,6 +13,7 @@ import body from '../../content/projects/stelsi-wallet.md?raw';
     team="1인 (출시 전담)"
     tags={['Flutter', 'Dart', 'Riverpod', 'web3dart', 'BIP39/BIP44', 'SQLite', 'GoRouter', 'Freezed']}
     badge="SOLO"
+    wide={isSceneMd(body)}
 >
   <Fragment set:html={renderMd(body)} />
 </ProjectLayout>

@@ -1,6 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { renderMd } from '../../scripts/terminal/markdown';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
 import body from '../../content/projects/reiw.md?raw';
 ---
 
@@ -12,6 +12,7 @@ import body from '../../content/projects/reiw.md?raw';
     role="채팅 재설계, 하우징, 퀘스트"
     team="약 40명 (서버팀, 클라팀, 아트팀)"
     tags={['Unity', 'C#', 'R3', 'UniTask', 'VContainer', 'Tencent IM SDK', 'FlatBuffers']}
+    wide={isSceneMd(body)}
 >
   <Fragment set:html={renderMd(body)} />
 </ProjectLayout>

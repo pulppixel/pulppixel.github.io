@@ -1,6 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { renderMd } from '../../scripts/terminal/markdown';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
 import body from '../../content/projects/stelsi.md?raw';
 ---
 
@@ -12,6 +12,7 @@ import body from '../../content/projects/stelsi.md?raw';
     role="인게임 영상 재생, 촬영 툴, UI, 외주 관리"
     team="외주 포함 다수"
     tags={['Unreal Engine 5', 'C++', 'Bink2']}
+    wide={isSceneMd(body)}
 >
   <Fragment set:html={renderMd(body)} />
 </ProjectLayout>

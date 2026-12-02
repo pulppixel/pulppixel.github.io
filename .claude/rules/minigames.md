@@ -6,7 +6,7 @@ paths:
 
 # Minigames (`/play/<key>/`)
 
-Five Canvas-2D games: `maze`, `spody`, `ruby`, `nomads`, `ninetosix` (file `circles.ts`). `pages/play/[key].astro` prerenders one route per game via `getStaticPaths` and dynamically imports only that game, plus `minigames/audio.ts` after START.
+Five Canvas-2D games: `maze`, `spody`, `ruby`, `nomads`, `frenzy-circle` (file `circles.ts`, leaderboard key stays `ninetosix`). `pages/play/[key].astro` prerenders one route per game via `getStaticPaths` and dynamically imports only that game, plus `minigames/audio.ts` after START.
 
 ## Base class
 

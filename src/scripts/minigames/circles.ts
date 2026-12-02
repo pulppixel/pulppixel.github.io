@@ -1,4 +1,4 @@
-// Nine to Six (Frenzy Circle): Concentric rings shrink to center.
+// Frenzy Circle: Concentric rings shrink to center.
 // Each ring rotates at its own speed. Player rotates WITH current ring.
 // Jump outward when a safe arc aligns. Land on color, avoid gaps. Survive!
 import { MinigameBase, rgba, C } from './base';

@@ -13,15 +13,15 @@ export function getStaticPaths() {
             desc: '루비의 모험 프로젝트에서 이어진 탑다운 액션 미니게임. 클릭 이동과 콤보 공격으로 적을 상대합니다. 브라우저에서 바로 플레이.' } },
         { params: { key: 'nomads' },    props: { slug: 'nomads-planet',  title: 'Nomads Planet',
             desc: 'Nomads Planet 프로젝트에서 이어진 범퍼카 아레나 미니게임. 코인을 모으고 상대를 들이받으며 3스테이지에서 살아남습니다. 브라우저에서 바로 플레이.' } },
-        { params: { key: 'ninetosix' }, props: { slug: 'frenzy-circle',  title: 'Nine to Six',
-            desc: 'Nine to Six 프로젝트에서 이어진 링 점프 미니게임. 회전하는 링의 안전한 구간을 노려 점프하며 버팁니다. 브라우저에서 바로 플레이.' } },
+        { params: { key: 'frenzy-circle' }, props: { slug: 'frenzy-circle',  title: 'Frenzy Circle',
+            desc: 'Frenzy Circle 프로젝트에서 이어진 링 점프 미니게임. 회전하는 링의 안전한 구간을 노려 점프하며 버팁니다. 브라우저에서 바로 플레이.' } },
     ];
 }
 
 const { key } = Astro.params;
 const { slug, title, desc } = Astro.props;
 const projectUrl = `/projects/${slug}/`;
-const pageTitle = `${title} 미니게임 — Pulppixel`;
+const pageTitle = `${title} 미니게임: Pulppixel`;
 const pageUrl = `https://pulppixel.github.io/play/${key}/`;
 const og = 'https://pulppixel.github.io/og.png';
 ---
@@ -131,7 +131,7 @@ const og = 'https://pulppixel.github.io/og.png';
             case 'spody':     game = (await import('../../scripts/minigames/spody')).createSpodyGame(container, onExit, audio); break;
             case 'ruby':      game = (await import('../../scripts/minigames/ruby')).createRubyGame(container, onExit, audio); break;
             case 'nomads':    game = (await import('../../scripts/minigames/nomads')).createNomadsGame(container, onExit, audio); break;
-            case 'ninetosix': game = (await import('../../scripts/minigames/circles')).createNineToSixGame(container, onExit, audio); break;
+            case 'frenzy-circle': game = (await import('../../scripts/minigames/circles')).createNineToSixGame(container, onExit, audio); break;
             default: location.href = projectUrl; return;
         }
 

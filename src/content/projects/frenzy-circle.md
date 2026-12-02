@@ -2,7 +2,7 @@
 
 ## 회전하는 원 위의 규칙 하나로 게임을 설계했습니다
 
-::youtube fYx2dJQ6uCs Nine to Six 게임플레이
+::youtube fYx2dJQ6uCs Frenzy Circle 게임플레이
 
 검정 구간을 밟으면 끝나는 핵심 규칙과 밸런스를 처음부터 설계하고 클라이언트 개발을 함께 맡았습니다.
 

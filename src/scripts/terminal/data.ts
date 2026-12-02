@@ -97,11 +97,11 @@ export const PROJECTS: ProjectItem[] = [
       points: ['서버 FSM 기반 게임 루프', 'Tencent IM 채팅 도입', '3D 사운드 풀링, 디버그 치트'],
       url: '/projects/iw-zombie/' },
 
-    { label: 'nine-to-six', meta: '24.06', name: 'Nine to Six', sub: '텔레그램 미니게임 (Frenzy Circle)', period: '2024.06 - 2024.10', badge: 'WEBGL', badgeColor: F,
+    { label: 'frenzy-circle', meta: '24.06', name: 'Frenzy Circle', sub: '텔레그램 미니게임', period: '2024.06 - 2024.10', badge: 'WEBGL', badgeColor: F,
       desc: '텔레그램 안에서 바로 실행되는 WebGL 미니게임을 기획부터 맡아, 3인 팀으로 출시했습니다.',
       stack: ['Unity', 'C#', 'WebGL'],
       points: ['텔레그램 계정 로그인 (.jslib)', '일간, 주간, 월간 랭킹', 'WebGL 빌드 최적화'],
-      url: '/projects/frenzy-circle/', play: '/play/ninetosix/' },
+      url: '/projects/frenzy-circle/', play: '/play/frenzy-circle/' },
 
     { label: 'stelsi', meta: '23.08', name: 'STELSI', sub: 'UE5 메타버스', period: '2023.08 - 2024.12', badge: 'UE5', badgeColor: R,
       desc: '외주로 진행되던 UE5 메타버스에 중간 합류해 데모에 필요한 기능과 콘텐츠 제작 도구를 만들었습니다.',
@@ -162,7 +162,7 @@ export const JOBS: JobItem[] = [
       points: ['ETERNA', 'REIW', 'IW Zombie'] },
     { label: 'VERS.', meta: '22-24', company: 'VERS.', role: 'Unity / Flutter / UE5 Client Developer', period: '2022.06 - 2024.12', dur: '2Y 7M',
       desc: 'Unity, Flutter, UE5로 지갑과 메타버스, 텔레그램 게임을 출시했습니다.',
-      points: ['STELSI Wallet', 'STELSI', 'Nine to Six'] },
+      points: ['STELSI Wallet', 'STELSI', 'Frenzy Circle'] },
     { label: 'Math Master', meta: '21-22', company: 'Math Master', role: 'Unity Client Developer', period: '2021.06 - 2022.06', dur: '1Y 1M',
       desc: '초등 수학 게임을 개발해 SKT ZEM에 납품했습니다.',
       points: ['일프로연산'] },
@@ -179,7 +179,7 @@ export const CONTACTS: ContactItem[] = [
 ];
 
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
-const POSTER = ['eterna', 'reiw', 'iw-zombie', 'nine-to-six', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
+const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
 }
@@ -194,7 +194,7 @@ const WORK: ListItem[] = [
   P('bone-cloth'),
   J('Culturelit'), P('digital-twin'),
   J('VOYAGER'), P('eterna'), P('reiw'), P('iw-zombie'),
-  J('VERS.'), P('nine-to-six'), P('stelsi'), P('stelsi-wallet'),
+  J('VERS.'), P('frenzy-circle'), P('stelsi'), P('stelsi-wallet'),
   J('Math Master'), P('math-master'),
   J('VVR'), P('spody'),
   { label: 'Personal', header: true }, P('nomads'), P('ruby'), P('ieum'), P('peekar'),

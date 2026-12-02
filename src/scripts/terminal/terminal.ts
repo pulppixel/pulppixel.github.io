@@ -350,7 +350,7 @@ export class Terminal {
       case 'uname': return rows([[tk('Linux pulppixel 6.1.0-18-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux', C.fg)]]);
       case 'sudo': return rows([[tk('hwankee is not in the sudoers file. This incident will be reported.', C.love)]]);
       case 'rm': return rows([[tk("rm: cannot remove 'portfolio': Permission denied", C.love), tk('  (nice try)', C.gold)]]);
-      case 'exit': case 'logout': return rows([[tk('There is no exit — only ', C.dim), tk('pulppixel', C.foam), tk('.', C.dim)]]);
+      case 'exit': case 'logout': return rows([[tk('There is no exit, only ', C.dim), tk('pulppixel', C.foam), tk('.', C.dim)]]);
       case 'man': return rows([[tk('What manual page do you want? Try ', C.dim), tk("'help'", C.foam), tk('.', C.dim)]]);
       default: return rows([[tk('zsh: command not found: ' + c, C.love)]]);
     }

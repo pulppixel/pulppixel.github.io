@@ -1,7 +1,7 @@
 // 루비의 모험: 디아블로식 탑다운 ARPG (Refactored)
 // 클릭 이동/공격, WASD 직접 이동, 콤보 시스템
 import { MinigameBase, rgba, C } from './base';
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 // Constants & Types
 

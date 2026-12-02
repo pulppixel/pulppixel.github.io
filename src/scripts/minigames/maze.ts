@@ -1,7 +1,7 @@
 // Math Master: 미로 탈출 (Refactored)
 // Recursive Backtracker + A*, 3 Stages, Fog of War
 import { MinigameBase, rgba, C, type Popup } from './base';
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 // Constants & Types
 

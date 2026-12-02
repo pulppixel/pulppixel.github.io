@@ -1,5 +1,5 @@
 ---
-// Standalone minigame page. One file → 7 prerendered routes via getStaticPaths.
+// Standalone minigame page. One file → 5 prerendered routes via getStaticPaths.
 // Each minigame is mounted into #minigame-container with audio + an exit callback
 // that navigates back to the originating project detail page.
 
@@ -107,7 +107,7 @@ const og = 'https://pulppixel.github.io/og.png';
 
     overlay.addEventListener('click', async () => {
         // Web Audio context can only resume on a user gesture; this click is it.
-        const { createAudio } = await import('../../scripts/system/audio');
+        const { createAudio } = await import('../../scripts/minigames/audio');
         const audio = createAudio();
         audio.init();
 

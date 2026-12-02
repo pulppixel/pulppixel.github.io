@@ -2,7 +2,7 @@
 // Each ring rotates at its own speed. Player rotates WITH current ring.
 // Jump outward when a safe arc aligns. Land on color, avoid gaps. Survive!
 import { MinigameBase, rgba, C } from './base';
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 // --- Constants ---
 const RING_W = 22;

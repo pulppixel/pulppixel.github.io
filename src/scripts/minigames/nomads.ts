@@ -2,7 +2,7 @@
 // Collect coins, ram opponents to steal theirs, survive 3 stages.
 // 5 NPCs with simple BT, drift physics, boost power-up, scoreboard.
 import { MinigameBase, rgba, C } from './base';
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 // =============================================
 // Constants

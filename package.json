@@ -9,10 +9,6 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
-    "astro": "^6.1.9",
-    "three": "^0.170.0"
-  },
-  "devDependencies": {
-    "@types/three": "^0.183.1"
+    "astro": "^6.1.9"
   }
 }

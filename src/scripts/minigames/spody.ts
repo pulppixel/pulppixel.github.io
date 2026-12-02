@@ -1,7 +1,7 @@
 // SPODY: 돌아다니는 타겟을 공으로 터뜨리기 (Refactored)
 // + Sound integration
 import { MinigameBase, rgba, C } from './base';
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 const TCOL = [C.pink, C.accent, C.purple, C.yellow, C.blue];
 const SYMS = [['★', '+', '♥', '◆'], ['▲', '●', '×', '÷', '='], ['π', '∑', '√', '∞', '±', '≡', '∫']];

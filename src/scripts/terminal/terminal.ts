@@ -248,7 +248,7 @@ export class Terminal {
     else { this.cancelDemo(); }
   };
   private complete(): void {
-    const cmds = ['help', 'neofetch', 'ls', 'cat', 'open', 'projects', 'experience', 'skills', 'about', 'contact', 'explore', 'clear', 'pulppixel', 'whoami', 'pwd', 'date', 'uname', 'git'];
+    const cmds = ['help', 'neofetch', 'ls', 'cat', 'open', 'projects', 'experience', 'skills', 'about', 'contact', 'clear', 'pulppixel', 'whoami', 'pwd', 'date', 'uname', 'git'];
     const cur = this.state.input.trim(); if (!cur || cur.indexOf(' ') >= 0) return;
     const m = cmds.filter((x) => x.indexOf(cur) === 0); if (m.length === 1) { this.state.input = m[0] + ' '; this.syncInput(); }
   }
@@ -261,7 +261,6 @@ export class Terminal {
     this.history.push(text); this.histIdx = this.history.length;
     const parts = text.split(/\s+/); const c = parts[0].toLowerCase(); const arg = (parts[1] || '').toLowerCase();
     if (c === 'clear') { this.setState({ blocks: [], input: '' }, () => this.focusInput()); return; }
-    if (c === 'explore' || c === '3d') { this.setState({ blocks: blocks.concat([rows([[tk('opening 3d world ', C.dim), tk('~/explore', C.foam)]])]), input: '' }); window.location.href = '/explore/'; return; }
     const doLaunch = ['pulppixel', 'lazygit', 'gui', 'start', 'run'].indexOf(c) >= 0;
     if (!doLaunch) { const out = this.command(c, arg, parts); if (out) blocks.push(out); }
     this.setState({ blocks, input: '' }, () => { if (doLaunch) this.launch(); else this.focusInput(); });
@@ -283,14 +282,13 @@ export class Terminal {
         [tk('  skills      ', C.iris), tk('tech stack', C.dim)],
         [tk('  about       ', C.iris), tk('about me', C.dim)],
         [tk('  contact     ', C.iris), tk('contact channels', C.dim)],
-        [tk('  explore     ', C.iris), tk('launch the 3d world', C.dim)],
         [tk('  clear       ', C.iris), tk('clear the screen  (ctrl+l)', C.dim)],
         [tk(' ')],
         [tk('  pulppixel   ', C.foam), tk('launch the lazygit-style GUI  (or press Enter)', C.rose)],
       ]);
       case 'ls': {
         if (arg === 'projects' || arg === 'projects/') return this.cmdProjects();
-        return rows([[tk('about.md  ', C.white), tk('resume.pdf  ', C.rose), tk('contact/  ', C.foam), tk('experience/  ', C.foam), tk('projects/  ', C.foam), tk('skills/  ', C.foam), tk('explore/', C.foam)]]);
+        return rows([[tk('about.md  ', C.white), tk('resume.pdf  ', C.rose), tk('contact/  ', C.foam), tk('experience/  ', C.foam), tk('projects/  ', C.foam), tk('skills/', C.foam)]]);
       }
       case 'projects': case 'project': return this.cmdProjects();
       case 'cat': {
@@ -498,10 +496,8 @@ export class Terminal {
     const tab = m
       ? `<span style="color:#9ccfd8">~/portfolio</span>`
       : `<span style="color:#e0def4">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#9ccfd8">~/portfolio</span>`;
-    // 3d-world 링크: 모바일은 아이콘만(공간 확보), 데스크탑은 라벨 포함.
-    const worldLink = m
-      ? `<a href="/explore/" aria-label="3D 월드" style="flex:none;font-size:13px;color:#9ccfd8;white-space:nowrap;border:1px solid #403d52;border-radius:6px;padding:4px 10px" title="3D 월드">❯</a>`
-      : `<a href="/explore/" style="flex:none;font-size:11px;color:#908caa;letter-spacing:.04em;white-space:nowrap;border:1px solid #403d52;border-radius:6px;padding:4px 10px" title="3D 월드"><span style="color:#9ccfd8">❯</span> 3d-world</a>`;
+    // 오른쪽 여백을 신호등 폭(12px×3 + 8px×2)과 맞춰 탭이 정중앙에 오게 한다.
+    const spacer = `<div aria-hidden="true" style="flex:none;width:52px"></div>`;
     return `<div style="flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;height:42px;background:#1f1d2e;border-bottom:1px solid #16141f">
       <div style="display:flex;gap:8px;flex:none">
         <span style="width:12px;height:12px;border-radius:50%;background:#eb6f92"></span>
@@ -513,7 +509,7 @@ export class Terminal {
           ${tab}
         </div>
       </div>
-      ${worldLink}
+      ${spacer}
     </div>`;
   }
 
@@ -662,10 +658,8 @@ export class Terminal {
       </div>
       <div style="margin-top:32px;padding-top:16px;border-top:1px dashed #26233a;font-size:12px;color:#6e6a86;line-height:1.9">
         ${this.state.isMobile
-          ? `<div><span style="color:#9ccfd8">-</span> 위쪽 <span style="color:#e0def4">탭</span>으로 패널을 고르고, 항목을 <span style="color:#e0def4">탭</span>해서 봅니다.</div>
-        <div><span style="color:#9ccfd8">-</span> <a href="/explore/" style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">3D 월드</a>는 우상단 <span style="color:#e0def4">❯</span> 링크로 열 수 있습니다.</div>`
+          ? `<div><span style="color:#9ccfd8">-</span> 위쪽 <span style="color:#e0def4">탭</span>으로 패널을 고르고, 항목을 <span style="color:#e0def4">탭</span>해서 봅니다.</div>`
           : `<div><span style="color:#9ccfd8">-</span> 좌측 패널을 <span style="color:#e0def4">j k</span>로 탐색하고 <span style="color:#e0def4">enter</span>로 엽니다.</div>
-        <div><span style="color:#9ccfd8">-</span> <a href="/explore/" style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">3D 월드</a>는 우상단 링크 또는 <span style="color:#e0def4">explore</span> 명령으로 열 수 있습니다.</div>
         <div><span style="color:#9ccfd8">-</span> <span style="color:#e0def4">q</span>를 누르면 셸로 돌아갑니다.</div>`}
       </div>`;
   }

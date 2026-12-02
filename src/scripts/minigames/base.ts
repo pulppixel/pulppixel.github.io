@@ -1,7 +1,7 @@
 // Minigame abstract base: canvas lifecycle, input, particles, popups, shared UI
 // + Audio integration + Mobile virtual controls
 
-import type { GameAudio } from '../system/audio';
+import type { GameAudio } from './audio';
 
 // --- Utilities ---
 

@@ -24,7 +24,7 @@ The former 3D world (`/explore/`, Three.js) lives on branch `archive/3d-world`. 
 
 ## Where content lives
 
-- Home lists (profile, projects, career, skills, contact): `src/scripts/terminal/data.ts`.
+- Home lists (profile, projects, career) and `CONTACTS`: `src/scripts/terminal/data.ts`.
 - Visual rules: `DESIGN.md`. Product facts and audience: `PRODUCT.md`. Read both before UI or copy work.
 - Project detail body: `src/content/projects/<slug>.md` is the single source, rendered by `renderMd()` both in the terminal's Open Detail and in the `/projects/` pages. Edit only the `.md`. Supported syntax is minimal (see `markdown.ts`): `::lead` (scene layout, used by every project), `## claim`, images, `::loop a.mp4 [b.mp4 ...]`, `::youtube ID title` (thumbnail facade).
 - Projects without a `.md` (ieum, PEEKAR) fall back to the `data.ts` summary and an external link.
@@ -32,8 +32,7 @@ The former 3D world (`/explore/`, Three.js) lives on branch `archive/3d-world`. 
 
 ## Conventions
 
-- Palette is Rosé Pine (`C` in `terminal/data.ts`). Fonts: JetBrains Mono, Cascadia Code, D2Coding (Korean) from CDN in each page `<head>`.
-- UI scale from the 2026-07 polish pass: font 11/12/13/14/15px, spacing on a 4px grid, radius 6/8/12. Keep it.
+- Palette is Rosé Pine (`C` in `terminal/data.ts`). Fonts: Cascadia Code for terminal output, Pretendard for Korean prose and names, from CDN in each page `<head>`. Details in `DESIGN.md`.
 - Comments and identifiers in `src/scripts/` are Korean. Keep that when editing nearby code.
 - `public/images` is large (about 28MB); check file size before adding media.
 

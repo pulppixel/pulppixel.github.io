@@ -1,0 +1,17 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
+import body from '../../content/projects/digital-twin.md?raw';
+---
+
+<ProjectLayout
+    title="Factory Digital Twin"
+    subtitle="상장 철강사 제품창고의 디지털 트윈을 Unreal Engine으로 만들고, 현장 CCTV와 LiDAR 배치를 가상 공간에서 검증해 개선안을 냈습니다."
+    ogImage="/media/digital-twin.jpg"
+    period="2026.08 - 2026.12"
+    role="Unreal Engine Developer (선임), 컬처릿"
+    tags={['Unreal Engine 5']}
+    wide={isSceneMd(body)}
+>
+  <Fragment set:html={renderMd(body)} />
+</ProjectLayout>

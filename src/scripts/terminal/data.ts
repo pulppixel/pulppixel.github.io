@@ -66,9 +66,10 @@ export const DATA: Panel[] = [
       links: [{ label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' }, { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' }] },
 
     { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,
-      desc: 'Unreal Engine을 커스터마이징해 공장의 CCTV, LiDAR, 작업 흐름을 시뮬레이션했습니다.',
+      desc: '상장 철강사 제품창고의 디지털 트윈을 Unreal Engine으로 만들고, 현장 센서 배치를 가상 공간에서 검증해 개선안을 냈습니다.',
       stack: ['Unreal Engine 5', 'MQTT'],
-      points: ['CCTV, LiDAR 센서 시뮬레이션', '시나리오 블록으로 작업 흐름 구성', 'AI 학습용 합성 데이터 생성'],
+      points: ['현장 사양 그대로의 가상 LiDAR와 CCTV 47대', '설치 위치 조정으로 정확도 89%에서 99%', 'CCTV 촬영 8.3초에서 2.4초'],
+      url: '/projects/digital-twin/',
       media: { poster: '/media/digital-twin.jpg', clip: '/media/digital-twin.mp4', pos: '100% 50%' } },
 
     { label: 'eterna', meta: '25.11', name: 'ETERNA', sub: '디스코드형 실시간 커뮤니티', period: '2025.11 - 2026.04', badge: 'ARCHITECT', badgeColor: I,

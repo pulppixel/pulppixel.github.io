@@ -104,7 +104,6 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
         {role && <div><dt>role</dt><dd>{role}</dd></div>}
         {team && <div><dt>team</dt><dd>{team}</dd></div>}
         <div><dt>period</dt><dd>{period}</dd></div>
-        <div><dt>stack</dt><dd>{tags.join(', ')}</dd></div>
         {allLinks.length > 0 && (
           <div><dt>links</dt><dd>{allLinks.map((l, i) => (
             <Fragment>{i > 0 && <br />}<a href={l.url} {...(/^https?:/.test(l.url) ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></Fragment>

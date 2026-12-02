@@ -304,7 +304,6 @@ export class Terminal {
           [tk(p.name, C.white), tk('   [' + p.badge + ']', p.badgeColor)],
           [tk(p.sub, C.iris)], [tk(p.period, C.dim)], [tk(' ')],
           [tk(p.desc, C.fg)], [tk(' ')],
-          [tk('stack:  ', C.foam), tk(p.stack.join(', '), C.dim)], [tk(' ')],
         ] as Token[][]).concat(p.points.map((pt) => [tk('  + ', C.iris), tk(pt, C.fg)])).concat([
           [tk(' ')], [tk('open page:  ', C.dim), tk('open ' + p.label, C.foam)],
         ]));
@@ -721,7 +720,6 @@ export class Terminal {
     ];
     const facts: Fact[] = [
       { k: 'period', v: pg.period },
-      { k: 'stack', v: pg.stack.join(', ') },
       { k: 'links', links },
     ];
     // .md 가 있으면 그 본문, 없으면(디지털 트윈, 이음, PEEKAR) 요약 한 문장과 핵심 목록.

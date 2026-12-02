@@ -32,9 +32,7 @@ The former 3D world (`/explore/`, Three.js) lives on branch `archive/3d-world`. 
 
 - Palette is Rosé Pine (`C` in `terminal/data.ts`). Fonts: JetBrains Mono, Cascadia Code, D2Coding (Korean) from CDN in each page `<head>`.
 - UI scale from the 2026-07 polish pass: font 11/12/13/14/15px, spacing on a 4px grid, radius 6/8/12. Keep it.
-- Comments and identifiers in `src/scripts/` are Korean. Keep that when editing nearby code.
-- `README.md` is outdated (still describes the 3D world, Supabase leaderboard, guestbook). Don't treat it as a source of truth.
-- `public/images` is large (≈28MB); check file size before adding media.
+- Comments and identifiers in `src/scripts/` are Korean. Keep that when editing nearby code.- `public/images` is large (≈28MB); check file size before adding media.
 
 ## Working rules
 

@@ -15,16 +15,18 @@ Verification = `npm run build` passes + checking the page in a browser. Astro bu
 
 | Route | Source |
 | --- | --- |
-| `/` terminal home (shell, then LazyGit-style TUI, then in-app detail) | `src/pages/index.astro` + `src/scripts/terminal/{terminal,data,markdown}.ts` |
-| `/projects/<slug>/` (10 pages) | `src/pages/projects/<slug>.astro` + `src/layouts/ProjectLayout.astro` |
+| `/` terminal home (shell, then LazyGit-style TUI, then in-app detail) | `src/pages/index.astro` + `src/scripts/terminal/{terminal,data,markdown,detail}.ts` |
+| `/projects/<slug>/` (12 pages) | `src/pages/projects/<slug>.astro` + `src/layouts/ProjectLayout.astro` |
 | `/play/<key>/` (5 minigames) | `src/pages/play/[key].astro` + `src/scripts/minigames/` |
+| 404 | `src/pages/404.astro` |
 
 The former 3D world (`/explore/`, Three.js) lives on branch `archive/3d-world`. `/explore` now redirects to `/` (`astro.config.mjs`).
 
 ## Where content lives
 
 - Home lists (profile, projects, career, skills, contact): `src/scripts/terminal/data.ts`.
-- Project detail body: `src/content/projects/<slug>.md` is the single source, rendered by `renderMd()` both in the terminal's Open Detail and in the `/projects/` pages. Edit only the `.md`. Supported syntax is minimal (see `markdown.ts`), including `::youtube ID title`.
+- Visual rules: `DESIGN.md`. Product facts and audience: `PRODUCT.md`. Read both before UI or copy work.
+- Project detail body: `src/content/projects/<slug>.md` is the single source, rendered by `renderMd()` both in the terminal's Open Detail and in the `/projects/` pages. Edit only the `.md`. Supported syntax is minimal (see `markdown.ts`): `::lead` (scene layout, used by every project), `## claim`, images, `::loop a.mp4 [b.mp4 ...]`, `::youtube ID title` (thumbnail facade).
 - Projects without a `.md` (ieum, PEEKAR) fall back to the `data.ts` summary and an external link.
 - A project's minigame link is its `play` field in `data.ts`.
 

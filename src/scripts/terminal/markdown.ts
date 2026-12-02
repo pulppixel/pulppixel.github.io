@@ -47,11 +47,24 @@ const LI = `${SANS};font-size:16px;color:#cdc9de;line-height:1.75;padding-left:1
 // 세로로 긴 모바일 캡처가 화면을 통째로 덮지 않도록 높이 상한.
 const IMG = 'display:block;max-width:100%;max-height:min(78vh,720px);width:auto;height:auto;border-radius:6px;margin:32px 0';
 
+// 장면(scene) 구성: 첫 줄이 `::lead 요약` 인 글. 발표자료처럼 장면마다
+// 판단 한 문장 제목, 화면 하나(폭 가득), 설명 두세 줄. 장면 사이 여백을 크게 둔다.
+const LEAD = `${SANS};font-size:clamp(22px,2.6vw,28px);font-weight:600;line-height:1.5;letter-spacing:-.02em;color:#e0def4;margin:0;max-width:30em`;
+const SCENE_H = `${SANS};font-size:clamp(24px,2.8vw,32px);font-weight:700;line-height:1.35;letter-spacing:-.03em;color:#e0def4;margin:0 0 28px;max-width:22em`;
+const SCENE_P = `${SANS};font-size:17px;color:#cdc9de;line-height:1.8;margin:0 0 16px;max-width:40em`;
+const SCENE_IMG = 'display:block;width:100%;max-height:min(80vh,760px);object-fit:contain;background:#0e0d14;border-radius:8px;margin:0 0 28px';
+const SCENE_GAP = 'margin-top:clamp(96px,14vh,160px)';
+
+export const isSceneMd = (src: string): boolean => /^::lead\s/m.test(src || '');
+
 export function renderMd(src: string): string {
   const lines = (src || '').replace(/\r/g, '').split('\n');
   const out: string[] = [];
   let para: string[] = [];
-  const flush = (): void => { if (para.length) { out.push(`<p style="${PARA}">${inline(para.join(' '))}</p>`); para = []; } };
+  const scene = isSceneMd(src);
+  let open = false;
+  const P = scene ? SCENE_P : PARA;
+  const flush = (): void => { if (para.length) { out.push(`<p style="${P}">${inline(para.join(' '))}</p>`); para = []; } };
 
   let i = 0;
   while (i < lines.length) {
@@ -60,6 +73,18 @@ export function renderMd(src: string): string {
     if (!t) { flush(); i++; continue; }
 
     let m: RegExpMatchArray | null;
+    if ((m = t.match(/^::lead\s+(.*)$/))) {
+      flush();
+      out.push(`<p style="${LEAD}">${inline(m[1])}</p>`);
+      i++; continue;
+    }
+    if (scene && (m = t.match(/^##\s+(.*)$/))) {
+      flush();
+      if (open) out.push('</section>');
+      out.push(`<section style="${SCENE_GAP}"><h2 style="${SCENE_H}">${inline(m[1])}</h2>`);
+      open = true;
+      i++; continue;
+    }
     if ((m = t.match(/^(#{2,3})\s+(.*)$/))) {
       flush();
       // 첫 헤딩은 위 여백 없이 본문 시작에 맞춘다.
@@ -69,12 +94,12 @@ export function renderMd(src: string): string {
     }
     if ((m = t.match(/^!\[([^\]]*)\]\(([^)]+)\)\s*$/))) {
       flush();
-      out.push(`<img src="${escHtml(m[2])}" alt="${escHtml(m[1])}" loading="lazy" onerror="this.style.display='none'" style="${IMG}" />`);
+      out.push(`<img src="${escHtml(m[2])}" alt="${escHtml(m[1])}" loading="lazy" onerror="this.style.display='none'" style="${scene ? SCENE_IMG : IMG}" />`);
       i++; continue;
     }
     if ((m = t.match(/^::youtube\s+(\S+)\s*(.*)$/))) {
       flush();
-      out.push(ytEmbed(m[1], m[2]));
+      out.push(scene ? ytEmbed(m[1], m[2]).replace('margin:32px 0;border-radius:6px', 'margin:0 0 28px;border-radius:8px') : ytEmbed(m[1], m[2]));
       i++; continue;
     }
     if (/^[-*]\s+/.test(t)) {
@@ -92,5 +117,6 @@ export function renderMd(src: string): string {
     para.push(t); i++;
   }
   flush();
+  if (open) out.push('</section>');
   return out.join('\n');
 }

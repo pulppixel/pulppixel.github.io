@@ -23,6 +23,11 @@ export const DETAIL_CSS = `<style>
 .pd-facts a{color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52}
 .pd-facts a:hover{text-decoration-color:#9ccfd8}
 .pd-body{min-width:0;max-width:680px}
+.pd-wide{max-width:1040px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,5vw,56px) 96px}
+.pd-credits{margin:clamp(96px,14vh,160px) 0 0;padding-top:28px;border-top:1px solid #26233a;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 40px}
+.pd-facts dt,.pd-credits dt{font-size:11px;letter-spacing:.06em;color:#6e6a86}
+.pd-facts dd,.pd-credits dd{margin:4px 0 0;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:14px;line-height:1.6;color:#cdc9de;word-break:keep-all}
+.pd-facts a,.pd-credits a{color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52}
 @media (max-width:760px){
   .pd-hero{aspect-ratio:4/3;max-height:none}
   .pd-cols{grid-template-columns:1fr;gap:32px}
@@ -40,11 +45,20 @@ export function detailHero(name: string, sub: string, media?: HeroMedia, quiet =
   return `<header class="pd-hero">${m}<div class="pd-cap">${cap}</div></header>`;
 }
 
-export function detailCols(facts: Fact[], bodyHtml: string): string {
+function factItems(facts: Fact[]): string {
   const a = (label: string, url: string) => `<a href="${esc(url)}"${/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : ''}>${esc(label)}</a>`;
-  const dl = facts.filter((f) => f.v || (f.links && f.links.length)).map((f) => {
+  return facts.filter((f) => f.v || (f.links && f.links.length)).map((f) => {
     const dd = f.links ? f.links.map((l) => a(l.label, l.url)).join('<br>') : f.href ? a(f.v || '', f.href) : esc(f.v);
     return `<div><dt>${esc(f.k)}</dt><dd>${dd}</dd></div>`;
   }).join('');
-  return `<div class="pd-cols"><dl class="pd-facts">${dl}</dl><div class="pd-body">${bodyHtml}</div></div>`;
 }
+
+export function detailCols(facts: Fact[], bodyHtml: string): string {
+  return `<div class="pd-cols"><dl class="pd-facts">${factItems(facts)}</dl><div class="pd-body">${bodyHtml}</div></div>`;
+}
+
+// 장면 구성 글: 본문을 넓게 쓰고, 역할과 기간은 발표자료의 마지막 장처럼 맨 끝에.
+export function detailWide(facts: Fact[], bodyHtml: string): string {
+  return `<div class="pd-wide">${bodyHtml}<dl class="pd-credits">${factItems(facts)}</dl></div>`;
+}
+export { factItems };

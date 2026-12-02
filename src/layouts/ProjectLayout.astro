@@ -2,7 +2,7 @@
 // 프로젝트 상세 페이지. 틀은 터미널 인앱 상세와 같은 detail.ts(시안 B2):
 // 풀폭 히어로 위에 이름과 한 줄 설명, 아래 왼쪽 칸에 역할, 팀, 기간, 스택, 링크, 오른쪽에 본문.
 import { DATA, type ProjectItem } from '../scripts/terminal/data';
-import { DETAIL_CSS, detailHero } from '../scripts/terminal/detail';
+import { DETAIL_CSS, detailHero, factItems } from '../scripts/terminal/detail';
 
 interface Props {
   title: string;
@@ -14,9 +14,11 @@ interface Props {
   links?: { label: string; url: string }[];
   badge?: string;
   ogImage?: string;
+  // 장면 구성 글(::lead 로 시작)이면 넓은 한 단, 역할과 기간은 맨 끝
+  wide?: boolean;
 }
 
-const { title, subtitle, period, role, team, tags, links, ogImage } = Astro.props;
+const { title, subtitle, period, role, team, links, ogImage, wide } = Astro.props;
 
 const resolvedOg = ogImage
     ? (ogImage.startsWith('http') ? ogImage : `https://pulppixel.github.io${ogImage}`)
@@ -49,6 +51,13 @@ const allLinks = [
   ...(links || []),
   ...(item && item.play ? [{ label: '미니게임', url: item.play }] : []),
 ];
+
+const factsHtml = factItems([
+  { k: 'role', v: role },
+  { k: 'team', v: team },
+  { k: 'period', v: period },
+  { k: 'links', links: allLinks },
+]);
 
 const pageTitle = `${name}: Pulppixel`;
 const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefined, true);
@@ -99,25 +108,27 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
 
     <Fragment set:html={heroHtml} />
 
-    <div class="pd-cols">
-      <dl class="pd-facts">
-        {role && <div><dt>role</dt><dd>{role}</dd></div>}
-        {team && <div><dt>team</dt><dd>{team}</dd></div>}
-        <div><dt>period</dt><dd>{period}</dd></div>
-        {allLinks.length > 0 && (
-          <div><dt>links</dt><dd>{allLinks.map((l, i) => (
-            <Fragment>{i > 0 && <br />}<a href={l.url} {...(/^https?:/.test(l.url) ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></Fragment>
-          ))}</dd></div>
-        )}
-      </dl>
-      <div class="pd-body">
+    {wide ? (
+      <div class="pd-wide">
         <slot />
+        <dl class="pd-credits" set:html={factsHtml} />
         <nav class="proj-nav">
           {prev ? <a href={`/projects/${prev.slug}/`}><span class="dir">prev</span><span class="t">{prev.title}</span></a> : <span />}
           {next ? <a href={`/projects/${next.slug}/`} class="next"><span class="dir">next</span><span class="t">{next.title}</span></a> : <span />}
         </nav>
       </div>
-    </div>
+    ) : (
+      <div class="pd-cols">
+        <dl class="pd-facts" set:html={factsHtml} />
+        <div class="pd-body">
+          <slot />
+          <nav class="proj-nav">
+            {prev ? <a href={`/projects/${prev.slug}/`}><span class="dir">prev</span><span class="t">{prev.title}</span></a> : <span />}
+            {next ? <a href={`/projects/${next.slug}/`} class="next"><span class="dir">next</span><span class="t">{next.title}</span></a> : <span />}
+          </nav>
+        </div>
+      </div>
+    )}
   </main>
 
   <script is:inline>

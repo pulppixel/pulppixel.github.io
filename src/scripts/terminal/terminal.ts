@@ -3,8 +3,8 @@
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
 import { DATA, BOOT, C, CONTACTS, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
-import { renderMd } from './markdown';
-import { DETAIL_CSS, detailHero, detailCols, type Fact } from './detail';
+import { renderMd, isSceneMd } from './markdown';
+import { DETAIL_CSS, detailHero, detailCols, detailWide, type Fact } from './detail';
 
 // 프로젝트 상세 본문(.md) — 빌드 시 raw 문자열로 번들. astro 상세 페이지의 본문과 같은 소스.
 const PROJECT_MD = import.meta.glob('../../content/projects/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -729,7 +729,7 @@ export class Terminal {
       <div style="flex:1;min-height:0;overflow-y:auto">
         ${DETAIL_CSS}
         ${detailHero(pg.name, pg.sub, pg.media, this.quietMedia())}
-        ${detailCols(facts, body)}
+        ${isSceneMd(md) ? detailWide(facts, body) : detailCols(facts, body)}
       </div>
     </div>`;
   }

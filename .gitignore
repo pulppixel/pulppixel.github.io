@@ -3,3 +3,5 @@ dist/
 .astro/
 .DS_Store
 .idea/
+.claude/rules/copy.md
+.claude/worktrees/

@@ -16,7 +16,7 @@ const escHtml = (s: string): string =>
 const inline = (s: string): string =>
   escHtml(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#e0def4;font-weight:700">$1</strong>')
-    .replace(/`([^`]+)`/g, '<code style="font-family:\'D2Coding\',\'JetBrains Mono\',monospace;font-size:12px;background:#21202e;border:1px solid #26233a;color:#ebbcba;padding:.1rem .42rem;border-radius:4px">$1</code>')
+    .replace(/`([^`]+)`/g, '<code style="font-family:\'JetBrains Mono\',\'D2Coding\',monospace;font-size:.84em;background:#26233a;color:#ebbcba;padding:.12em .4em;border-radius:4px;word-break:break-all">$1</code>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, u) => `<a href="${u}" target="_blank" rel="noopener" style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">${t}</a>`);
 
 const ytEmbed = (id: string, title: string): string =>
@@ -25,11 +25,14 @@ const ytEmbed = (id: string, title: string): string =>
   `<iframe src="https://www.youtube-nocookie.com/embed/${escHtml(id)}" title="${escHtml(title || '영상')}" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%"></iframe>` +
   `</div>`;
 
-const HEAD2 = 'font-size:clamp(1rem,2.4vw,1.2rem);color:#9ccfd8;letter-spacing:.04em;font-weight:700;margin:40px 0 16px;line-height:1.4';
-const HEAD3 = 'font-size:13px;color:#c4a7e7;letter-spacing:.02em;font-weight:700;margin:28px 0 8px;line-height:1.4';
-const PARA = 'font-size:14px;color:#cdc9de;line-height:1.9;margin:0 0 16px;max-width:68ch';
-const LI = 'font-size:13px;color:#cdc9de;line-height:1.8;padding-left:1.4rem;position:relative;margin-bottom:8px;max-width:68ch';
-const IMG = 'display:block;width:100%;border-radius:8px;border:1px solid #26233a;margin:24px 0';
+// 본문은 Pretendard 17px, keep-all (시안 B2). 고정폭은 인라인 코드에만.
+const SANS = "font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;word-break:keep-all";
+const HEAD2 = `${SANS};font-size:24px;color:#e0def4;letter-spacing:-.02em;font-weight:700;margin:56px 0 16px;line-height:1.35`;
+const HEAD3 = `${SANS};font-size:19px;color:#e0def4;letter-spacing:-.01em;font-weight:650;margin:36px 0 12px;line-height:1.45`;
+const PARA = `${SANS};font-size:17px;color:#cdc9de;line-height:1.8;margin:0 0 20px`;
+const LI = `${SANS};font-size:16px;color:#cdc9de;line-height:1.75;padding-left:1.2em;position:relative;margin-bottom:10px`;
+// 세로로 긴 모바일 캡처가 화면을 통째로 덮지 않도록 높이 상한.
+const IMG = 'display:block;max-width:100%;max-height:min(78vh,720px);width:auto;height:auto;border-radius:6px;margin:32px 0';
 
 export function renderMd(src: string): string {
   const lines = (src || '').replace(/\r/g, '').split('\n');
@@ -46,7 +49,9 @@ export function renderMd(src: string): string {
     let m: RegExpMatchArray | null;
     if ((m = t.match(/^(#{2,3})\s+(.*)$/))) {
       flush();
-      out.push(`<div style="${m[1].length === 2 ? HEAD2 : HEAD3}"><span style="color:#c4a7e7">#</span> ${inline(m[2])}</div>`);
+      // 첫 헤딩은 위 여백 없이 본문 시작에 맞춘다.
+      const first = out.length === 0 ? ';margin-top:0' : '';
+      out.push(`<h${m[1].length} style="${m[1].length === 2 ? HEAD2 : HEAD3}${first}">${inline(m[2])}</h${m[1].length}>`);
       i++; continue;
     }
     if ((m = t.match(/^!\[([^\]]*)\]\(([^)]+)\)\s*$/))) {
@@ -68,7 +73,7 @@ export function renderMd(src: string): string {
     }
     if (/^>\s+/.test(t)) {
       flush();
-      out.push(`<blockquote style="margin:0 0 16px;padding:6px 0 6px 16px;border-left:2px solid #403d52;color:#908caa;font-size:13px;line-height:1.8">${inline(t.replace(/^>\s+/, ''))}</blockquote>`);
+      out.push(`<blockquote style="${SANS};margin:0 0 20px;color:#908caa;font-size:16px;line-height:1.75">${inline(t.replace(/^>\s+/, ''))}</blockquote>`);
       i++; continue;
     }
     para.push(t); i++;

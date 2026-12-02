@@ -4,6 +4,7 @@
 
 import { DATA, BOOT, C, PROJECT_COUNT, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
 import { renderMd } from './markdown';
+import { DETAIL_CSS, detailHero, detailCols, type Fact } from './detail';
 
 // 프로젝트 상세 본문(.md) — 빌드 시 raw 문자열로 번들. astro 상세 페이지의 본문과 같은 소스.
 const PROJECT_MD = import.meta.glob('../../content/projects/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -762,68 +763,28 @@ export class Terminal {
     const pg = this.state.page; if (!pg) return '';
     const slug = (pg.url || '').match(/\/projects\/([^/]+)\/?$/)?.[1] || '';
     const md = MD_BY_SLUG[slug] || '';
-    const L = pg.long;
-    const hasLong = !!L;
-    const overview = L ? L.overview : pg.desc;
-    const stack = L ? L.stack : pg.stack;
-    const role = L ? L.role : '';
-    const playUrl = L ? L.play : pg.play;
-    const imageEl = L && L.image ? `<img src="${esc(L.image)}" alt="preview" style="margin-top:20px;width:100%;border-radius:8px;border:1px solid #26233a;display:block" onerror="this.style.display='none'" />` : '';
-
-    const sections = L ? L.sections.map((sec) => `<div style="margin-top:32px;font-size:12px;color:#9ccfd8;letter-spacing:.14em"># ${esc(sec.title)}</div>
-      <div style="margin-top:14px;font-size:14px;color:#cdc9de;line-height:1.7">
-        ${sec.items.map((i) => `<div style="display:flex;gap:12px;margin-bottom:12px"><span style="color:#c4a7e7;flex:none">-</span><span>${esc(i)}</span></div>`).join('')}
-      </div>`).join('') : '';
-
-    const progress = L ? `<div style="margin-top:32px;font-size:12px;color:#9ccfd8;letter-spacing:.14em"># PROGRESS</div>
-      <div style="margin-top:14px;font-size:14px;color:#cdc9de;line-height:1.7">
-        ${L.progress.map((p) => { const col = p.done ? '#9ccfd8' : '#524f67'; const ic = p.done ? '[x]' : '[ ]'; return `<div style="display:flex;gap:12px;margin-bottom:8px"><span style="flex:none;color:${col}">${ic}</span><span style="color:${col}">${esc(p.t)}</span></div>`; }).join('')}
-      </div>` : '';
-
-    const highlights = !hasLong ? `<div style="margin-top:32px;font-size:12px;color:#9ccfd8;letter-spacing:.14em"># HIGHLIGHTS</div>
-      <div style="margin-top:14px;font-size:14px;color:#cdc9de;line-height:1.7">
-        ${pg.points.map((p) => `<div style="display:flex;gap:12px;margin-bottom:12px"><span style="color:#c4a7e7;flex:none">-</span><span>${esc(p)}</span></div>`).join('')}
-      </div>` : '';
-
-    const roleChip = role ? `<span style="font-size:12px;color:#908caa;border:1px solid #26233a;border-radius:6px;padding:6px 12px"><span style="color:#9ccfd8">역할</span>: ${esc(role)}</span>` : '';
-    const siteChip = (pg.url && /^https?:/.test(pg.url)) ? `<a href="${esc(pg.url)}" target="_blank" rel="noopener" style="font-size:12px;white-space:nowrap;background:#c4a7e7;color:#191724;border-radius:6px;padding:7px 14px;font-weight:700">사이트 방문</a>` : '';
-    const playChip = playUrl ? `<a href="${esc(playUrl)}" target="_blank" rel="noopener" style="font-size:12px;white-space:nowrap;background:#9ccfd8;color:#191724;border-radius:6px;padding:7px 14px;font-weight:700">미니게임 하러 가기</a>` : '';
-    const metaRow = (roleChip || siteChip || playChip) ? `<div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">${roleChip}${siteChip}${playChip}</div>` : '';
-
-    const stackBlock = `<div style="margin-top:32px;font-size:12px;color:#9ccfd8;letter-spacing:.14em"># STACK</div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12px">
-            ${stack.map((sx) => `<span style="border:1px solid #26233a;border-radius:6px;padding:6px 12px;color:#908caa">${esc(sx)}</span>`).join('')}
-          </div>`;
-
-    // 상세 .md 가 있으면 그 본문(글·이미지·영상)을 렌더, 없으면(이음/PEEKAR 등) 기존 요약 뷰.
-    const bodyHtml = md
-      ? `${stackBlock}<div style="margin-top:40px">${renderMd(md)}</div>`
-      : `<div style="margin-top:32px;font-size:12px;color:#9ccfd8;letter-spacing:.14em"># OVERVIEW</div>
-          <p style="margin-top:14px;color:#cdc9de;line-height:1.9;font-size:15px">${esc(overview)}</p>
-          ${imageEl}
-          ${sections}
-          ${stackBlock}
-          ${progress}
-          ${highlights}`;
+    const ext = pg.url && /^https?:/.test(pg.url) ? pg.url : '';
+    const links = [
+      ...(ext ? [{ label: ext.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: ext }] : []),
+      ...(pg.play ? [{ label: '미니게임', url: pg.play }] : []),
+    ];
+    const facts: Fact[] = [
+      { k: 'period', v: pg.period },
+      { k: 'stack', v: pg.stack.join(', ') },
+      { k: 'links', links },
+    ];
+    // .md 가 있으면 그 본문, 없으면(디지털 트윈, 이음, PEEKAR) 요약 한 문장과 핵심 목록.
+    const body = renderMd(md || [pg.desc, '', ...pg.points.map((p) => '- ' + p)].join('\n'));
 
     return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;animation:${this.anim ? 'pop .3s ease both' : 'none'}">
       <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#1f1d2e;border-bottom:1px solid #16141f;font-size:12px">
         <div style="color:#6e6a86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:#9ccfd8">cat</span> ~/portfolio/projects/${esc(pg.label)}.md</div>
-        <div data-act="back" style="flex:none;cursor:pointer;border:1px solid #403d52;color:#908caa;padding:6px 12px;border-radius:6px;white-space:nowrap">뒤로 (esc)</div>
+        <div data-act="back" style="flex:none;cursor:pointer;border:1px solid #403d52;color:#e0def4;padding:6px 12px;border-radius:6px;white-space:nowrap">${this.state.isMobile ? '' : '<span style="color:#6e6a86">esc</span> '}<span class="sans">뒤로</span></div>
       </div>
       <div style="flex:1;min-height:0;overflow-y:auto">
-        <div style="max-width:760px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(20px,5vw,40px) 80px">
-          <div style="font-size:11px;color:#9ccfd8;letter-spacing:.14em">PROJECT</div>
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px">
-            <h1 style="font-size:clamp(2rem,5vw,3rem);color:#e0def4;line-height:1.06;letter-spacing:-.01em">${esc(pg.name)}</h1>
-            <span style="white-space:nowrap;border:1px solid ${pg.badgeColor};color:${pg.badgeColor};padding:4px 12px;border-radius:6px;font-size:12px;letter-spacing:.06em">${esc(pg.badge)}</span>
-          </div>
-          <div style="margin-top:14px;color:#c4a7e7;font-size:15px">${esc(pg.sub)}</div>
-          <div style="margin-top:6px;color:#6e6a86;font-size:13px">${esc(pg.period)}</div>
-          ${metaRow}
-          <div style="margin-top:32px;height:1px;background:#26233a"></div>
-          ${bodyHtml}
-        </div>
+        ${DETAIL_CSS}
+        ${detailHero(pg.name, pg.sub, pg.media, this.quietMedia())}
+        ${detailCols(facts, body)}
       </div>
     </div>`;
   }

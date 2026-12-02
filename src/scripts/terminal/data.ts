@@ -25,6 +25,9 @@ export interface ProjectItem {
   url?: string; play?: string; long?: ProjectLong;
   // 홈 오른쪽 화면. poster 는 1280px JPEG, clip 은 6~10초 소리 없는 반복 영상(1~2MB). 없으면 이름만 크게.
   media?: { poster: string; clip?: string; pos?: string };
+  // 상세 맨 끝 정리 칸에 더할 실측 사실(다운로드 수 등). /projects/ 페이지의 extra 와 같은 값.
+  extra?: { k: string; v: string }[];
+  links?: { label: string; url: string }[];
 }
 export interface JobItem {
   icon?: string; label: string; meta: string;
@@ -53,6 +56,15 @@ export const DATA: Panel[] = [
   { key: '1', title: 'Profile', kind: 'profile', items: [{ label: 'whoami' }] },
 
   { key: '2', title: 'Projects', kind: 'project', items: [
+    { label: 'bone-cloth', meta: '26.10', name: 'Bone Cloth', sub: 'Godot 4 천 시뮬레이션 애드온', period: '2026.10 - 현재', badge: 'OSS', badgeColor: F,
+      desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고, 첫 릴리스 후 한 달 동안 620번 다운로드됐습니다.',
+      stack: ['Godot 4', 'C++', 'GDExtension'],
+      points: ['머리카락, 치마, 꼬리, 망토 시뮬레이션', '충돌, 바람, 원심력, 메시 모드', 'Asset Store 445회, GitHub 175회 다운로드'],
+      url: '/projects/bone-cloth/',
+      media: { poster: '/media/bone-cloth-hero.jpg', clip: '/media/bone-cloth-hero.mp4' },
+      extra: [{ k: 'downloads', v: '620 (Asset Store 445, GitHub 175)' }, { k: 'github', v: '별 61개' }],
+      links: [{ label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' }, { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' }] },
+
     { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,
       desc: 'Unreal Engine을 커스터마이징해 공장의 CCTV, LiDAR, 작업 흐름을 시뮬레이션했습니다.',
       stack: ['Unreal Engine 5', 'MQTT'],

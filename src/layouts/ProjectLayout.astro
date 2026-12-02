@@ -16,9 +16,11 @@ interface Props {
   ogImage?: string;
   // 장면 구성 글(::lead 로 시작)이면 넓은 한 단, 역할과 기간은 맨 끝
   wide?: boolean;
+  // 맨 끝 정리 칸에 더할 사실(다운로드 수 등). 실제로 확인한 값만.
+  extra?: { k: string; v: string }[];
 }
 
-const { title, subtitle, period, role, team, links, ogImage, wide } = Astro.props;
+const { title, subtitle, period, role, team, links, ogImage, wide, extra } = Astro.props;
 
 const resolvedOg = ogImage
     ? (ogImage.startsWith('http') ? ogImage : `https://pulppixel.github.io${ogImage}`)
@@ -26,6 +28,7 @@ const resolvedOg = ogImage
 
 // 프로젝트 순서 (터미널 data.ts 프로젝트 순서와 동일한 흐름)
 const projectOrder = [
+  { slug: 'bone-cloth', title: 'Bone Cloth' },
   { slug: 'eterna', title: 'ETERNA' },
   { slug: 'reiw', title: 'REIW' },
   { slug: 'iw-zombie', title: 'IW Zombie' },
@@ -56,11 +59,13 @@ const factsHtml = factItems([
   { k: 'role', v: role },
   { k: 'team', v: team },
   { k: 'period', v: period },
+  ...(extra || []),
   { k: 'links', links: allLinks },
 ]);
 
 const pageTitle = `${name}: Pulppixel`;
-const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefined, true);
+// 히어로 클립도 재생. 모션 줄이기 설정이면 아래 CSS 가 영상을 숨기고 포스터만 남긴다.
+const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefined, false);
 ---
 
 <!DOCTYPE html>

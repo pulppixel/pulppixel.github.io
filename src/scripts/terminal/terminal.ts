@@ -716,10 +716,12 @@ export class Terminal {
     const ext = pg.url && /^https?:/.test(pg.url) ? pg.url : '';
     const links = [
       ...(ext ? [{ label: ext.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: ext }] : []),
+      ...(pg.links || []),
       ...(pg.play ? [{ label: '미니게임', url: pg.play }] : []),
     ];
     const facts: Fact[] = [
       { k: 'period', v: pg.period },
+      ...(pg.extra || []),
       { k: 'links', links },
     ];
     // .md 가 있으면 그 본문, 없으면(디지털 트윈, 이음, PEEKAR) 요약 한 문장과 핵심 목록.

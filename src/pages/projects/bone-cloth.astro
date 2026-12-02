@@ -1,0 +1,25 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
+import body from '../../content/projects/bone-cloth.md?raw';
+---
+
+<ProjectLayout
+    title="Bone Cloth"
+    subtitle="Godot 4용 본 기반 천 시뮬레이션 애드온. C++(GDExtension)로 만들어 공개했고, 첫 릴리스 후 한 달 동안 620번 다운로드됐습니다."
+    ogImage="/media/bone-cloth-hero.jpg"
+    period="2026.10 - 현재"
+    role="설계, 구현, 배포 (1인)"
+    tags={['Godot 4', 'C++', 'GDExtension']}
+    extra={[
+      { k: 'downloads', v: '620 (Asset Store 445, GitHub 175)' },
+      { k: 'github', v: '별 61개' },
+    ]}
+    links={[
+      { label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' },
+      { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' },
+    ]}
+    wide={isSceneMd(body)}
+>
+  <Fragment set:html={renderMd(body)} />
+</ProjectLayout>

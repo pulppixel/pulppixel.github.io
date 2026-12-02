@@ -97,6 +97,17 @@ export function renderMd(src: string): string {
       out.push(`<img src="${escHtml(m[2])}" alt="${escHtml(m[1])}" loading="lazy" onerror="this.style.display='none'" style="${scene ? SCENE_IMG : IMG}" />`);
       i++; continue;
     }
+    // ::loop /media/a.mp4 [/media/b.mp4 ...]  소리 없는 반복 영상. 여러 개면 한 줄에 나란히.
+    // 포스터는 같은 이름의 .jpg. 영상은 화면에 들어올 때만 받도록 preload="none" + autoplay.
+    if ((m = t.match(/^::loop\s+(.+)$/))) {
+      flush();
+      const srcs = m[1].trim().split(/\s+/);
+      const cell = (s: string) => `<video src="${escHtml(s)}" poster="${escHtml(s.replace(/\.mp4$/, '.jpg'))}" autoplay muted loop playsinline preload="none" style="display:block;width:100%;height:100%;object-fit:${srcs.length > 1 ? 'cover' : 'contain'};background:#0e0d14"></video>`;
+      out.push(srcs.length > 1
+        ? `<div style="display:grid;grid-template-columns:repeat(${srcs.length},1fr);gap:8px;margin:0 0 28px">${srcs.map((s) => `<div style="aspect-ratio:1;border-radius:8px;overflow:hidden">${cell(s)}</div>`).join('')}</div>`
+        : `<div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin:0 0 28px">${cell(srcs[0])}</div>`);
+      i++; continue;
+    }
     if ((m = t.match(/^::youtube\s+(\S+)\s*(.*)$/))) {
       flush();
       out.push(scene ? ytEmbed(m[1], m[2]).replace('margin:32px 0;border-radius:6px', 'margin:0 0 28px;border-radius:8px') : ytEmbed(m[1], m[2]));

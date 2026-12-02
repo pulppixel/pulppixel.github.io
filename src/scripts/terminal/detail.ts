@@ -23,6 +23,7 @@ export const DETAIL_CSS = `<style>
 .pd-facts a{color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52}
 .pd-facts a:hover{text-decoration-color:#9ccfd8}
 .pd-body{min-width:0;max-width:680px}
+@media (prefers-reduced-motion:reduce){.pd-hero>video{display:none}.pd-hero{background-size:cover;background-position:center}}
 .pd-wide{max-width:1040px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,5vw,56px) 96px}
 .pd-credits{margin:clamp(96px,14vh,160px) 0 0;padding-top:28px;border-top:1px solid #26233a;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 40px}
 .pd-facts dt,.pd-credits dt{font-size:11px;letter-spacing:.06em;color:#6e6a86}
@@ -42,7 +43,8 @@ export function detailHero(name: string, sub: string, media?: HeroMedia, quiet =
   const m = media.clip && !quiet
     ? `<video src="${esc(media.clip)}" poster="${esc(media.poster)}" autoplay muted loop playsinline preload="auto"${pos}></video>`
     : `<img src="${esc(media.poster)}" alt=""${pos}>`;
-  return `<header class="pd-hero">${m}<div class="pd-cap">${cap}</div></header>`;
+  // 모션 줄이기 설정에서 영상을 숨겨도 포스터가 보이도록 배경으로도 깐다.
+  return `<header class="pd-hero" style="background-image:url('${esc(media.poster)}')">${m}<div class="pd-cap">${cap}</div></header>`;
 }
 
 function factItems(facts: Fact[]): string {

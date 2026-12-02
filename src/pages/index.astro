@@ -57,6 +57,8 @@ const og = 'https://pulppixel.github.io/og.png?v=2';
       padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
       font-family: 'CaskaydiaCove Nerd Font', 'Cascadia Code', 'D2Coding', 'JetBrains Mono', monospace;
       -webkit-font-smoothing: antialiased;
+      /* 실제 터미널처럼 합자 끔: '---' 가 실선으로, '->' 가 화살표로 이어지지 않게 */
+      font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0;
       background:
         radial-gradient(60% 50% at 80% 8%, rgba(196,167,231,.32) 0%, rgba(196,167,231,0) 60%),
         radial-gradient(55% 48% at 14% 90%, rgba(122,162,247,.20) 0%, rgba(122,162,247,0) 58%),

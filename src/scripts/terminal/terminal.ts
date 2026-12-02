@@ -28,17 +28,18 @@ interface State {
   input: string; blocks: Block[]; page: ProjectItem | null; sys: Sys;
 }
 
+// neofetch 의 Debian 로고 그대로. {w}..{/w} 구간은 실제 출력에서 흰색(c2)인 부분.
 const NEOFETCH_ART = `       _,met$$$$$gg.
     ,g$$$$$$$$$$$$$$$P.
-  ,g$$P"        """Y$$.".
+  ,g$$P"     """Y$$.".
  ,$$P'              \`$$$.
 ',$$P       ,ggs.     \`$$b:
-\`d$$'     ,$P"'   .    $$$
- $$P      d$'     ,    $$P
- $$:      $$.   -    ,d$$'
+\`d$$'     ,$P"'   {w}.{/w}    $$$
+ $$P      d$'     {w},{/w}    $$P
+ $$:      $$.   {w}-{/w}    ,d$$'
  $$;      Y$b._   _,d$P'
- Y$$.    \`.\`"Y$$$$P"'
- \`$$b      "-.__
+ Y$$.    {w}\`.{/w}\`"Y$$$$P"'
+ \`$$b      {w}"-.__{/w}
   \`Y$$
    \`Y$$.
      \`$$b.
@@ -127,6 +128,9 @@ export class Terminal {
       if (!this.demoOn) return;
       i++; this.state.input = txt.slice(0, i); this.syncInput();
       if (i < txt.length) this.demoTimers.push(window.setTimeout(tick, 90));
+      // 다 입력되면 잠시 보여준 뒤 스스로 실행. Enter 를 몰라서 그냥 떠나는 방문자 방지.
+      // 그 전에 키를 누르면 cancelDemo 로 멈추므로 셸을 직접 써 보는 사람은 방해하지 않는다.
+      else this.demoTimers.push(window.setTimeout(() => { if (this.demoOn) this.exec(this.state.input); }, 1600));
     };
     this.demoTimers.push(window.setTimeout(tick, 950));
   }
@@ -207,7 +211,9 @@ export class Terminal {
     } catch { /* noop */ }
 
     const d = new Date();
-    const today = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + d.toTimeString().slice(0, 5);
+    // 실제 login 형식: "Wed Dec  2 13:22:01" (날짜는 두 칸 폭, 한 자리면 앞에 공백)
+    const p = d.toDateString().split(' '); // [Wed, Dec, 02, 2026]
+    const today = p[0] + ' ' + p[1] + ' ' + String(+p[2]).padStart(2, ' ') + ' ' + d.toTimeString().slice(0, 8);
     const motd = this.state.isMobile
       ? rows([[tk('Welcome to ', C.dim), tk('pulppixel', C.foam), tk('.  아래 ', C.dim), tk('실행 버튼', C.rose), tk('으로 GUI를 시작하세요.', C.dim)]])
       : rows([[tk('Welcome to ', C.dim), tk('pulppixel', C.foam), tk('.  ', C.dim), tk("'help'", C.iris), tk('로 명령어를 보거나, ', C.dim), tk('Enter', C.rose), tk('를 눌러 GUI를 실행하세요.', C.dim)]]);
@@ -515,15 +521,21 @@ export class Terminal {
     return toks.map((t) => `<span style="color:${t.c}">${esc(t.t)}</span>`).join('');
   }
 
+  // 실제 neofetch(Debian, colors=distro) 규칙: 로고, 글자 모두 같은 글꼴과 크기.
+  // 제목과 항목 이름은 c1(빨강) 굵게, '@' 와 구분선, 콜론, 값은 기본색. 구분선은 제목 길이만큼.
+  // 색 블록은 3칸 폭 셀이 틈 없이 붙은 두 줄(0-7, 8-15).
   private viewNeofetch(): string {
     const sys = this.state.sys;
-    const sw = (hex: string) => `<span style="width:15px;height:15px;background:${hex}"></span>`;
-    const line = (k: string, v: string) => `<div><span style="color:#c4a7e7;font-weight:700">${k}</span>: ${esc(v)}</div>`;
-    return `<div style="margin:6px 0 12px;display:flex;gap:clamp(16px,4vw,44px);flex-wrap:wrap;align-items:flex-start">
-      <pre style="margin:0;white-space:pre;color:#eb6f92;font-family:inherit;font-size:clamp(9px,1.6vw,16px);line-height:1.32;flex:none;text-shadow:0 0 14px rgba(235,111,146,.28)">${esc(NEOFETCH_ART)}</pre>
-      <div style="font-size:13px;line-height:1.7;min-width:0;color:#cdc9de;white-space:nowrap">
-        <div><span style="color:#9ccfd8;font-weight:700">hwankee</span><span style="color:#6e6a86">@</span><span style="color:#9ccfd8;font-weight:700">pulppixel</span></div>
-        <div style="color:#403d52">-----------------------------</div>
+    const red = '#eb6f92', fg = '#e0def4';
+    const art = esc(NEOFETCH_ART).replace(/\{w\}/g, `<span style="color:${fg}">`).replace(/\{\/w\}/g, '</span>');
+    const user = 'hwankee', host = 'pulppixel';
+    const line = (k: string, v: string) => `<div><span style="color:${red};font-weight:700">${k}</span>: ${esc(v)}</div>`;
+    const cell = (hex: string) => `<span style="display:inline-block;width:3ch;height:1.7em;background:${hex}"></span>`;
+    return `<div style="margin:6px 0 12px;display:flex;gap:3ch;flex-wrap:wrap;align-items:flex-start">
+      <pre style="margin:0;white-space:pre;color:${red};font:inherit;line-height:inherit;flex:none">${art}</pre>
+      <div style="min-width:0;color:${fg};white-space:nowrap">
+        <div><span style="color:${red};font-weight:700">${user}</span>@<span style="color:${red};font-weight:700">${host}</span></div>
+        <div>${'-'.repeat(user.length + 1 + host.length)}</div>
         ${line('OS', sys.os + (sys.arch ? ' ' + sys.arch : ''))}
         ${line('Host', sys.host)}
         ${line('Kernel', sys.kernel)}
@@ -536,9 +548,9 @@ export class Terminal {
         ${line('CPU', sys.cpu)}
         ${line('GPU', sys.gpu)}
         ${line('Memory', sys.mem)}
-        ${line('Locale', sys.locale)}
-        <div style="display:flex;gap:4px;margin-top:12px">${['#26233a', '#eb6f92', '#9ccfd8', '#f6c177', '#c4a7e7', '#ebbcba', '#31748f', '#e0def4'].map(sw).join('')}</div>
-        <div style="display:flex;gap:4px;margin-top:4px">${['#403d52', '#f2718f', '#a6d8e0', '#f8cd8a', '#cfb4ec', '#f0c8c6', '#3c87a3', '#ffffff'].map(sw).join('')}</div>
+        <div style="height:1.7em"></div>
+        <div style="display:flex">${['#26233a', '#eb6f92', '#9ccfd8', '#f6c177', '#c4a7e7', '#ebbcba', '#31748f', '#e0def4'].map(cell).join('')}</div>
+        <div style="display:flex">${['#403d52', '#f2718f', '#a6d8e0', '#f8cd8a', '#cfb4ec', '#f0c8c6', '#3c87a3', '#ffffff'].map(cell).join('')}</div>
       </div>
     </div>`;
   }
@@ -552,7 +564,7 @@ export class Terminal {
 
     return `<div id="t-term" data-act="focusInput" style="flex:1;min-height:0;overflow-y:auto;padding:clamp(18px,4vw,40px) clamp(20px,5vw,60px);font-size:13px;line-height:1.7;cursor:text">
       ${blocksHtml}
-      <div style="margin-top:12px;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px"><span style="color:#9ccfd8">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#c4a7e7">~/portfolio</span><span style="color:#f6c177">git:(</span><span style="color:#eb6f92">main</span><span style="color:#f6c177">)</span></div>
+      <div style="margin-top:12px;white-space:pre;font-size:13px"><span style="color:#9ccfd8">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#c4a7e7">~/portfolio</span> <span style="color:#f6c177">git:(</span><span style="color:#eb6f92">main</span><span style="color:#f6c177">)</span></div>
       <div style="margin-top:4px;display:flex;align-items:flex-start;position:relative;font-size:13px">
         <span style="color:#c4a7e7;flex:none">❯&nbsp;</span>
         <div style="flex:1;min-width:0;position:relative;word-break:break-all">

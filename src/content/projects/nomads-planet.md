@@ -6,7 +6,7 @@
 
 실행 모드를 판별하는 컨트롤러 아래에 Client, Host, Server 싱글톤이 각자의 GameManager를 갖습니다. Dedicated Server 빌드는 전처리기로 분리했습니다.
 
-## 사례가 드문 Matchmaker 연동을 끝까지 검증했습니다
+## Matchmaker 티켓부터 Backfill까지 실패 경우를 하나씩 확인했습니다
 
 ![1인칭 차량 시점의 인게임 화면](/images/nomads_incar.jpg)
 
@@ -16,7 +16,7 @@ Unity Matchmaker 티켓 생성부터 Multiplay 서버 할당, 빈자리를 채�
 
 신호등 상태에 따라 NPC 차량이 차선별로 멈추고 곡선을 따라 회전합니다. 코인과 실시간 리더보드, 부스터 존은 서버에서 관리하고 동기화합니다.
 
-## 심사장에서 바로 시연되는 완성도로 마감했습니다
+## 네 플랫폼에서 시연할 수 있게 마감했습니다
 
 ![경진대회 장려상](/images/nomads_awards.jpg)
 

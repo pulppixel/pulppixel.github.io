@@ -1,0 +1,37 @@
+---
+// 없는 경로. 실제 셸의 오류 한 줄과 홈으로 가는 프롬프트만.
+---
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>404: Pulppixel</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code/400.css" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #100f17; }
+    body {
+      display: grid; place-items: center; padding: 24px;
+      font: 13px/1.7 'Cascadia Code', 'JetBrains Mono', monospace; font-variant-ligatures: none;
+      color: #e0def4; -webkit-font-smoothing: antialiased;
+    }
+    pre { font: inherit; white-space: pre-wrap; word-break: break-all; }
+    .dir { color: #c4a7e7; } .dir b { font-weight: 700; } .br { color: #9ccfd8; } .err { color: #eb6f92; }
+    a { color: #9ccfd8; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #403d52; }
+    a:hover, a:focus-visible { text-decoration-color: #9ccfd8; outline: none; }
+  </style>
+</head>
+<body>
+  <pre><span class="dir">~/<b>portfolio</b></span> <span class="br">main</span>
+<span class="br">❯</span> cd <span class="p"></span>
+<span class="err">cd: no such file or directory: <span class="p"></span></span>
+
+<span class="dir">~/<b>portfolio</b></span> <span class="br">main</span>
+<span class="br">❯</span> <a href="/">cd ~/portfolio</a></pre>
+  <script is:inline>document.querySelectorAll('.p').forEach(function (e) { e.textContent = location.pathname; });</script>
+</body>
+</html>

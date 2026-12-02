@@ -2,7 +2,7 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, BOOT, C, PROJECT_COUNT, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
+import { DATA, BOOT, C, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
 import { renderMd } from './markdown';
 import { DETAIL_CSS, detailHero, detailCols, type Fact } from './detail';
 
@@ -644,7 +644,6 @@ export class Terminal {
       : kind === 'job' ? (it as JobItem).company
       : kind === 'skill' ? (it as SkillItem).label + '.toml'
       : (it as ContactItem).label;
-    const path = kind === 'profile' ? '~/portfolio' : '~/portfolio/' + panel.title.toLowerCase() + '/' + (it as { label: string }).label;
 
     // 프로젝트는 패널 전체가 영상/이미지 화면(B2). 탭 제목만 테두리 위에 얹는다.
     if (kind === 'project') {
@@ -660,20 +659,15 @@ export class Terminal {
     else if (kind === 'contact') inner = this.viewMainContact(it as ContactItem);
 
     return `<div style="position:absolute;top:-8px;left:12px;background:#191724;padding:0 8px;font-size:11px;color:#9ccfd8">${esc(viewTitle)}</div>
-      <div style="flex:1;min-height:0;overflow-y:auto;padding:24px clamp(18px,3vw,34px)">
-        <div style="font-size:11px;color:#6e6a86;margin-bottom:20px">${esc(path)}</div>
+      <div style="flex:1;min-height:0;overflow-y:auto;padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px)">
         ${inner}
       </div>`;
   }
 
   private viewProfile(): string {
-    const chip = (t: string, c: string) => `<span style="border:1px solid #26233a;border-radius:6px;padding:4px 12px;color:${c}">${t}</span>`;
     return `<h1 class="sans" style="font-size:clamp(32px,4.4vw,48px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">백환기 <span style="color:#6e6a86;font-weight:500;font-size:.5em;letter-spacing:-.01em">Hwankee Baik</span></h1>
       <div style="margin-top:8px;color:#c4a7e7;font-size:13px">Game Client Engineer</div>
-      <p class="sans" style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:12px">
-        ${chip('Unity', '#9ccfd8')}${chip('Unreal 5', '#c4a7e7')}${chip('Godot 4', '#ebbcba')}${chip('Flutter', '#f6c177')}${chip('Next.js', '#9ccfd8')}${chip('WebAR', '#eb6f92')}
-      </div>`;
+      <p class="sans" style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>`;
   }
 
   // 반복 클립은 모션 줄이기, 데이터 절약 설정이면 포스터만.
@@ -725,14 +719,13 @@ export class Terminal {
       <div style="margin-top:8px;color:#c4a7e7;font-size:13px">${esc(it.role)}</div>
       <div style="margin-top:4px;font-size:12px;color:#6e6a86">${esc(it.period)} (${esc(it.dur)})</div>
       <p class="sans" style="margin-top:24px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">${esc(it.desc)}</p>
-      <div style="margin-top:28px;font-size:11px;color:#9ccfd8;letter-spacing:.14em">PROJECTS</div>
-      <div style="margin-top:12px;font-size:13px;color:#cdc9de;line-height:1.7">
-        ${it.points.map((p) => `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="color:#f6c177;flex:none">-</span><span>${esc(p)}</span></div>`).join('')}
+      <div style="margin-top:28px;font-size:13px;color:#908caa;line-height:1.9">
+        ${it.points.map((p) => `<div>${esc(p)}</div>`).join('')}
       </div>`;
   }
 
   private viewMainSkill(it: SkillItem): string {
-    return `<h1 style="font-size:clamp(1.4rem,3vw,2rem);color:#e0def4;line-height:1.1">${esc(it.title)}</h1>
+    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.title)}</h1>
       <div style="margin-top:24px;display:flex;flex-direction:column;gap:0;border:1px solid #26233a;border-radius:8px;overflow:hidden">
         ${it.rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid #26233a;font-size:13px"><span style="color:#e0def4">${esc(r.k)}</span><span style="color:#6e6a86;white-space:nowrap">${esc(r.v)}</span></div>`).join('')}
       </div>`;
@@ -751,7 +744,6 @@ export class Terminal {
       : `<span><span style="color:#908caa">jk</span> 이동</span><span><span style="color:#908caa">enter</span> 열기</span><span><span style="color:#908caa">q</span> 셸</span>`;
     return `<div style="flex:none;display:flex;align-items:center;gap:0;height:30px;background:#1f1d2e;border-top:1px solid #16141f;font-size:12px;overflow:hidden">
       <span style="background:#c4a7e7;color:#191724;height:100%;display:flex;align-items:center;padding:0 12px;font-weight:700;white-space:nowrap"> main</span>
-      <span style="color:#6e6a86;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap"><span>${PROJECT_COUNT} projects</span><span>6y</span></span>
       <span style="flex:1"></span>
       <span style="color:#524f67;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap">
         ${hints}

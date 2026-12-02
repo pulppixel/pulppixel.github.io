@@ -13,7 +13,7 @@ for (const k in PROJECT_MD) { const slug = (k.split('/').pop() || '').replace(/\
 type Token = { t: string; c: string };
 type Block =
   | { isNeofetch: true }
-  | { isCmd: true; text: string }
+  | { isCmd: true; text: string; time?: string }
   | { isRows: true; rows: Token[][] };
 
 interface Sys {
@@ -210,15 +210,12 @@ export class Terminal {
       sys.locale = (navigator.language || 'en-US') + ', ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
     } catch { /* noop */ }
 
-    const d = new Date();
     // 실제 login 형식: "Wed Dec  2 13:22:01" (날짜는 두 칸 폭, 한 자리면 앞에 공백)
+    const d = new Date();
     const p = d.toDateString().split(' '); // [Wed, Dec, 02, 2026]
     const today = p[0] + ' ' + p[1] + ' ' + String(+p[2]).padStart(2, ' ') + ' ' + d.toTimeString().slice(0, 8);
-    const motd = this.state.isMobile
-      ? rows([[tk('Welcome to ', C.dim), tk('pulppixel', C.foam), tk('.  아래 ', C.dim), tk('실행 버튼', C.rose), tk('으로 GUI를 시작하세요.', C.dim)]])
-      : rows([[tk('Welcome to ', C.dim), tk('pulppixel', C.foam), tk('.  ', C.dim), tk("'help'", C.iris), tk('로 명령어를 보거나, ', C.dim), tk('Enter', C.rose), tk('를 눌러 GUI를 실행하세요.', C.dim)]]);
     this.state.sys = sys;
-    this.state.blocks = [rows([[tk('Last login: ' + today + ' on ttys006', C.dim)]]), { isNeofetch: true }, motd];
+    this.state.blocks = [rows([[tk('Last login: ' + today + ' on ttys006', C.dim)]]), { isNeofetch: true }];
 
     // 고정밀 정보(Chromium): 실제 OS 버전 · 기기 모델 · 아키텍처 — 비동기 보강
     const uad = (navigator as Navigator & { userAgentData?: { getHighEntropyValues?: (h: string[]) => Promise<Record<string, string>> } }).userAgentData;
@@ -250,7 +247,7 @@ export class Terminal {
     else if (e.key === 'ArrowDown') { this.cancelDemo(); e.preventDefault(); if (this.history.length) { this.histIdx = Math.min(this.history.length, this.histIdx + 1); this.state.input = this.history[this.histIdx] || ''; this.syncInput(); } }
     else if (e.key === 'Tab') { this.cancelDemo(); e.preventDefault(); this.complete(); }
     else if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); this.setState({ blocks: [], input: '' }, () => this.focusInput()); }
-    else if (e.ctrlKey && (e.key === 'c' || e.key === 'C')) { this.cancelDemo(); e.preventDefault(); this.setState({ blocks: this.state.blocks.concat([{ isCmd: true, text: this.state.input + '^C' }]), input: '' }, () => this.focusInput()); }
+    else if (e.ctrlKey && (e.key === 'c' || e.key === 'C')) { this.cancelDemo(); e.preventDefault(); this.setState({ blocks: this.state.blocks.concat([{ isCmd: true, text: this.state.input + '^C', time: this.nowTime() }]), input: '' }, () => this.focusInput()); }
     else { this.cancelDemo(); }
   };
   private complete(): void {
@@ -263,7 +260,7 @@ export class Terminal {
     this.cancelDemo();
     const text = (raw || '').trim();
     if (!text) { this.setState({ input: '' }, () => this.launch()); return; }
-    const blocks = this.state.blocks.concat([{ isCmd: true, text: raw }]);
+    const blocks = this.state.blocks.concat([{ isCmd: true, text: raw, time: this.nowTime() }]);
     this.history.push(text); this.histIdx = this.history.length;
     const parts = text.split(/\s+/); const c = parts[0].toLowerCase(); const arg = (parts[1] || '').toLowerCase();
     if (c === 'clear') { this.setState({ blocks: [], input: '' }, () => this.focusInput()); return; }
@@ -555,25 +552,30 @@ export class Terminal {
     </div>`;
   }
 
+  // Powerlevel10k lean 스타일 프롬프트 첫 줄: 경로(파랑, 마지막 마디 굵게) + 브랜치(초록), 오른쪽 끝에 시각.
+  // 색은 neofetch 색 블록과 같은 팔레트 기준(파랑=iris, 초록=foam). 프롬프트 앞에는 빈 줄 하나.
+  private promptLine(time: string): string {
+    return `<div style="margin-top:1.7em;display:flex;justify-content:space-between;gap:2ch;white-space:pre"><span><span style="color:#c4a7e7">~/</span><span style="color:#c4a7e7;font-weight:700">portfolio</span> <span style="color:#9ccfd8">main</span></span><span style="color:#6e6a86">${esc(time)}</span></div>`;
+  }
+  private nowTime(): string { return new Date().toTimeString().slice(0, 8); }
+
   private viewShell(): string {
     const blocksHtml = this.state.blocks.map((b) => {
       if ('isNeofetch' in b) return this.viewNeofetch();
-      if ('isCmd' in b) return `<div style="margin:12px 0 4px;white-space:pre-wrap;word-break:break-word"><span style="color:#9ccfd8">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#c4a7e7">~/portfolio</span> <span style="color:#c4a7e7">❯</span> <span style="color:#e0def4">${esc(b.text)}</span></div>`;
-      return `<div style="margin-bottom:8px">${b.rows.map((row) => `<div style="white-space:pre-wrap;word-break:break-word">${this.rowTokens(row)}</div>`).join('')}</div>`;
+      if ('isCmd' in b) return `${this.promptLine(b.time || '')}<div style="white-space:pre-wrap;word-break:break-word"><span style="color:#9ccfd8">❯</span> <span style="color:#e0def4">${esc(b.text)}</span></div>`;
+      return `<div>${b.rows.map((row) => `<div style="white-space:pre-wrap;word-break:break-word">${this.rowTokens(row)}</div>`).join('')}</div>`;
     }).join('');
 
     return `<div id="t-term" data-act="focusInput" style="flex:1;min-height:0;overflow-y:auto;padding:clamp(18px,4vw,40px) clamp(20px,5vw,60px);font-size:13px;line-height:1.7;cursor:text">
       ${blocksHtml}
-      <div style="margin-top:12px;white-space:pre;font-size:13px"><span style="color:#9ccfd8">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#c4a7e7">~/portfolio</span> <span style="color:#f6c177">git:(</span><span style="color:#eb6f92">main</span><span style="color:#f6c177">)</span></div>
-      <div style="margin-top:4px;display:flex;align-items:flex-start;position:relative;font-size:13px">
-        <span style="color:#c4a7e7;flex:none">❯&nbsp;</span>
+      ${this.promptLine(this.nowTime())}
+      <div style="display:flex;align-items:flex-start;position:relative;font-size:13px">
+        <span style="color:#9ccfd8;flex:none">❯&nbsp;</span>
         <div style="flex:1;min-width:0;position:relative;word-break:break-all">
           <span id="t-input-disp" style="color:#e0def4;white-space:pre-wrap">${esc(this.state.input)}</span><span class="cur"></span>
           <input id="t-input" autocomplete="off" autocapitalize="off" spellcheck="false" style="position:absolute;top:0;left:0;width:100%;height:100%;background:transparent;border:none;outline:none;color:transparent;caret-color:transparent;font:inherit;padding:0;margin:0" />
         </div>
       </div>
-      ${this.state.isMobile ? `<div data-act="launch" style="margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;background:#c4a7e7;color:#191724;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent">❯ 탭하여 GUI 실행</div>
-      <div style="margin-top:8px;font-size:11px;color:#6e6a86">…또는 위 입력창을 탭해 명령어를 직접 입력할 수 있습니다.</div>` : ''}
     </div>`;
   }
 
@@ -612,7 +614,6 @@ export class Terminal {
 
     const leftDesktop = `<div id="t-left" data-keepscroll style="flex:1 1 270px;min-width:240px;max-width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;padding-top:12px">
       ${desktopPanels}
-      <div style="flex:none;font-size:11px;color:#524f67;padding:2px 6px;line-height:1.7">j k &nbsp;이동<br>1–5 &nbsp;패널 &nbsp; enter 열기 &nbsp; q 셸</div>
     </div>`;
 
     const mobileSel = `<div id="t-mobile-panels" data-keepscroll style="flex:none;display:flex;gap:8px;padding:12px 12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch">
@@ -659,18 +660,11 @@ export class Terminal {
 
   private viewProfile(): string {
     const chip = (t: string, c: string) => `<span style="border:1px solid #26233a;border-radius:6px;padding:4px 12px;color:${c}">${t}</span>`;
-    return `<div style="font-size:11px;color:#9ccfd8;letter-spacing:.14em;margin-bottom:14px">$ whoami</div>
-      <h1 style="font-size:clamp(1.7rem,4vw,2.7rem);color:#e0def4;line-height:1.08;letter-spacing:-.01em">백환기 <span style="color:#6e6a86;font-weight:400;font-size:.55em">/ Hwankee Baik</span></h1>
+    return `<h1 style="font-size:clamp(1.7rem,4vw,2.7rem);color:#e0def4;line-height:1.08;letter-spacing:-.01em">백환기 <span style="color:#6e6a86;font-weight:400;font-size:.55em">/ Hwankee Baik</span></h1>
       <div style="margin-top:8px;color:#c4a7e7;font-size:13px">Game Client Engineer</div>
       <p style="margin-top:20px;max-width:60ch;color:#cdc9de;line-height:1.9;font-size:14px">Unity와 Unreal Engine으로 게임 클라이언트를 만듭니다.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:12px">
         ${chip('Unity', '#9ccfd8')}${chip('Unreal 5', '#c4a7e7')}${chip('Godot 4', '#ebbcba')}${chip('Flutter', '#f6c177')}${chip('Next.js', '#9ccfd8')}${chip('WebAR', '#eb6f92')}
-      </div>
-      <div style="margin-top:32px;padding-top:16px;border-top:1px dashed #26233a;font-size:12px;color:#6e6a86;line-height:1.9">
-        ${this.state.isMobile
-          ? `<div><span style="color:#9ccfd8">-</span> 위쪽 <span style="color:#e0def4">탭</span>으로 패널을 고르고, 항목을 <span style="color:#e0def4">탭</span>해서 봅니다.</div>`
-          : `<div><span style="color:#9ccfd8">-</span> 좌측 패널을 <span style="color:#e0def4">j k</span>로 탐색하고 <span style="color:#e0def4">enter</span>로 엽니다.</div>
-        <div><span style="color:#9ccfd8">-</span> <span style="color:#e0def4">q</span>를 누르면 셸로 돌아갑니다.</div>`}
       </div>`;
   }
 
@@ -797,9 +791,6 @@ export class Terminal {
           ${metaRow}
           <div style="margin-top:32px;height:1px;background:#26233a"></div>
           ${bodyHtml}
-          <div style="margin-top:48px;display:flex;gap:12px;flex-wrap:wrap">
-            <div data-act="back" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #403d52;color:#908caa;padding:10px 20px;border-radius:8px;font-size:12px">GUI로 돌아가기</div>
-          </div>
         </div>
       </div>
     </div>`;

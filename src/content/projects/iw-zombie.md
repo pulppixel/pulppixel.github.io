@@ -4,20 +4,20 @@
 
 ![IW Zombie 식사 단계](/images/iw_scene.jpg)
 
-탐색, 방어, 식사, 논의, 생존 판정을 상태 기계로 나눴습니다. Dedicated Server가 상태 전이를 관리하고, 클라이언트는 받은 상태를 그리기만 합니다.
+탐색, 방어, 식사, 논의, 생존 판정을 상태 기계로 나눴습니다. Dedicated Server가 상태 전이를 관리하고 클라이언트는 받은 상태를 그리기만 합니다.
 
 ## 팀에 사례가 없던 Tencent IM 채팅을 처음 들였습니다
 
 ![네 클라이언트에서 동시에 맞물리는 채팅](/images/iw_chat7.jpg)
 
-통신 환경 구축부터 스티커까지 직접 만들었고, 네 클라이언트에서 World, Team, Attraction 채팅이 동시에 맞물립니다. 이 경험이 REIW와 ETERNA 채팅의 바탕이 됐습니다.
+통신 환경 구축부터 스티커까지 직접 만들었고 네 클라이언트에서 World, Team, Attraction 채팅이 동시에 맞물립니다. 이 경험이 REIW와 ETERNA 채팅의 바탕이 됐습니다.
 
 ## 좀비가 쏟아져도 GC가 튀지 않게 풀링했습니다
 
 ![3D 사운드 풀링 에디터 화면](/images/iw_sfxpool.jpg)
 
-Netcode NetworkObjectPool을 직접 만들어 좀비를 재사용하고, 3D 사운드도 풀링해 재생할 때마다 생기던 생성 비용을 없앴습니다.
+Netcode NetworkObjectPool을 직접 만들어 좀비를 재사용하고 3D 사운드도 풀링해 재생할 때마다 생기던 생성 비용을 없앴습니다.
 
 ## 디자이너와 테스터가 코드 없이 다루게 했습니다
 
-AI NPC 행동은 Behavior Tree Task로 쪼개 디자이너가 조합해 튜닝합니다. 치트 명령은 enum 하나로 모으고 서버에서 실행하게 해, 다섯 단계 루프를 반복 검증하는 시간을 줄였습니다.
+AI NPC 행동은 Behavior Tree Task로 쪼개 디자이너가 조합해 튜닝합니다. 치트 명령은 enum 하나로 모으고 서버에서 실행하게 해 다섯 단계 루프를 반복 검증하는 시간을 줄였습니다.

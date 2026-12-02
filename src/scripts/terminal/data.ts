@@ -57,7 +57,7 @@ export const DATA: Panel[] = [
 
   { key: '2', title: 'Projects', kind: 'project', items: [
     { label: 'bone-cloth', meta: '26.10', name: 'Bone Cloth', sub: 'Godot 4 천 시뮬레이션 애드온', period: '2026.10 - 현재', badge: 'OSS', badgeColor: F,
-      desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고, Godot Asset Store에서 445번 다운로드됐습니다.',
+      desc: 'Godot 4용 천 시뮬레이션 애드온을 C++로 만들어 공개했고 Godot Asset Store에서 445번 다운로드됐습니다.',
       stack: ['Godot 4', 'C++', 'GDExtension'],
       points: ['머리카락, 치마, 꼬리, 망토 시뮬레이션', 'KawaiiPhysics 솔버 이식, Godot 쪽 설계는 새로', 'Asset Store 다운로드 445회'],
       url: '/projects/bone-cloth/',

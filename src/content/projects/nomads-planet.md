@@ -1,4 +1,4 @@
-::lead 매치메이킹부터 Linux Dedicated Server까지 멀티플레이 인프라를 혼자 3개월에 구축해, 2023 K-메타버스 경진대회 장려상을 받았습니다.
+::lead 매치메이킹부터 Linux Dedicated Server까지 멀티플레이 인프라를 혼자 3개월에 구축해 2023 K-메타버스 경진대회 장려상을 받았습니다.
 
 ## 클라이언트, 호스트, 서버를 코드에서부터 나눴습니다
 
@@ -20,4 +20,4 @@ Unity Matchmaker 티켓 생성부터 Multiplay 서버 할당, 빈자리를 채�
 
 ![경진대회 장려상](/images/nomads_awards.jpg)
 
-Addressable로 모바일 초기 용량을 줄이고, 영어와 한국어를 지원하고, PC와 모바일 입력을 나눴습니다. macOS, Android, iOS, Linux 서버에서 크로스플랫폼 시연을 마쳤습니다.
+Addressable로 모바일 초기 용량을 줄이고 영어와 한국어를 지원하고 PC와 모바일 입력을 나눴습니다. macOS, Android, iOS, Linux 서버에서 크로스플랫폼 시연을 마쳤습니다.

@@ -19,11 +19,24 @@ const inline = (s: string): string =>
     .replace(/`([^`]+)`/g, '<code style="font-family:\'JetBrains Mono\',\'D2Coding\',monospace;font-size:.84em;background:#26233a;color:#ebbcba;padding:.12em .4em;border-radius:4px;word-break:break-all">$1</code>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, u) => `<a href="${u}" target="_blank" rel="noopener" style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">${t}</a>`);
 
-const ytEmbed = (id: string, title: string): string =>
-  `<div style="position:relative;width:100%;padding-bottom:56.25%;margin:24px 0;border-radius:8px;overflow:hidden;border:1px solid #26233a;background:#1f1d2e">` +
-
-  `<iframe src="https://www.youtube-nocookie.com/embed/${escHtml(id)}" title="${escHtml(title || '영상')}" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%"></iframe>` +
-  `</div>`;
+// 유튜브는 썸네일만 먼저 보여주고, 누르면 그 자리에서 iframe 으로 바꿔 재생(시안 B2).
+// 페이지를 열 때 플레이어 여러 개를 한꺼번에 불러오지 않는다.
+// innerHTML 로 넣는 인앱 상세에서도 동작하도록 <script> 대신 onclick 속성을 쓴다.
+// maxresdefault 가 없는 영상은 120px 회색 그림이 오므로 폭을 보고 hqdefault 로 바꾼다.
+const YT_PLAY = "var f=document.createElement('iframe');" +
+  "f.src='https://www.youtube-nocookie.com/embed/'+this.dataset.yt+'?autoplay=1';" +
+  "f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;" +
+  "f.title=this.getAttribute('aria-label');f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';" +
+  'this.replaceWith(f)';
+const ytEmbed = (id: string, title: string): string => {
+  const v = escHtml(id);
+  return `<div style="position:relative;aspect-ratio:16/9;margin:32px 0;border-radius:6px;overflow:hidden;background:#0e0d14">` +
+    `<button type="button" data-yt="${v}" aria-label="${escHtml(title || '영상')}" onclick="${YT_PLAY}" style="all:unset;position:absolute;inset:0;cursor:pointer;display:grid;place-items:center">` +
+    `<img src="https://i.ytimg.com/vi/${v}/maxresdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<200)this.src='https://i.ytimg.com/vi/${v}/hqdefault.jpg'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` +
+    `<span style="position:relative;display:grid;place-items:center;width:68px;height:48px;border-radius:12px;background:rgba(14,13,20,.72)">` +
+    `<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0L18 10L0 20Z" fill="#e0def4"/></svg></span>` +
+    `</button></div>`;
+};
 
 // 본문은 Pretendard 17px, keep-all (시안 B2). 고정폭은 인라인 코드에만.
 const SANS = "font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;word-break:keep-all";

@@ -58,13 +58,13 @@ export const DATA: Panel[] = [
       url: '/projects/eterna/' },
 
     { label: 'ieum', meta: '26.03', name: '이음작명소', sub: '신생아 작명 웹서비스', period: '2026.03 — 현재', badge: 'LIVE', badgeColor: F,
-      desc: '훈민정음 해례본의 원리에 근거해 이름을 짓는 신생아 작명 웹서비스. 같은 정보를 넣으면 언제나 같은 결과가 나오도록 설계해, 작명의 근거를 투명하게 보여줍니다. 기획부터 운영까지 동글랩에서 맡고 있습니다.',
+      desc: '훈민정음 해례본의 원리에 근거해 이름을 짓는 신생아 작명 웹서비스. 같은 정보를 넣으면 언제나 같은 결과가 나오도록 설계해, 작명의 근거를 투명하게 보여줍니다.',
       stack: ['Next.js', 'React', '.NET', 'TypeScript', 'PostgreSQL'],
       points: ['훈민정음 해례본 기반 작명 로직', '같은 정보 → 동일 결과 보장', '결제·온보딩·운영까지 담당'],
       url: 'https://ieum-name.kr' },
 
     { label: 'peekar', meta: '26.04', name: 'PEEKAR', sub: 'WebAR 갤러리 플랫폼 (B2B)', period: '2026.04 — 현재', badge: 'B2B', badgeColor: L,
-      desc: '갤러리 운영자가 작품 이미지와 오버레이 영상을 등록하면, 관람객이 QR로 진입해 카메라로 작품을 비추는 순간 영상이 겹쳐 재생되는 WebAR 갤러리 플랫폼. 앱 설치 없이 브라우저만으로 동작하며, 동글랩에서 운영하는 B2B 서비스입니다.',
+      desc: '갤러리 운영자가 작품 이미지와 오버레이 영상을 등록하면, 관람객이 QR로 진입해 카메라로 작품을 비추는 순간 영상이 겹쳐 재생되는 WebAR 갤러리 플랫폼. 앱 설치 없이 브라우저만으로 동작합니다.',
       stack: ['Next.js', 'Supabase', 'MindAR.js', 'WebAR', 'TypeScript'],
       points: ['MindAR 이미지 타깃 트래킹', '운영자용 작품·영상 등록 CMS', 'QR 진입 → 모바일 AR 뷰어'],
       url: 'https://peekar.kr' },
@@ -125,9 +125,9 @@ export const DATA: Panel[] = [
   ] },
 
   { key: '3', title: 'Experience', kind: 'job', items: [
-    { label: 'Dongle Lab', meta: '26–', company: 'Dongle Lab (동글랩)', role: '1인 스튜디오 (개인사업자)', period: '2026.03 — 현재', dur: 'now',
-      desc: '기획·개발·운영을 모두 직접 하는 1인 스튜디오. 아이디어를 실제 서비스로 만들고, 만든 뒤에도 끝까지 책임지는 일에 집중합니다.',
-      points: ['이음작명소 — 신생아 작명 웹서비스', 'PEEKAR — WebAR 갤러리 플랫폼 (B2B)'] },
+    { label: 'Culturelit', meta: '26', company: 'Culturelit (컬처릿)', role: 'Unreal Engine Developer (선임)', period: '2026.08 - 2026.12', dur: '5M',
+      desc: 'Unreal Engine을 커스터마이징해 공장 디지털 트윈을 개발했습니다. AI 코딩 도구를 개발 흐름 전반에 적용했습니다.',
+      points: ['Factory Digital Twin'] },
     { label: 'VOYAGER', meta: '25–26', company: 'VOYAGER', role: 'Unity Client Engineer (서브 리드)', period: '2025.02 — 2026.04', dur: '1Y 3M',
       desc: '실시간 소셜·메타버스 프로젝트의 클라이언트 아키텍처를 설계하고, 서브 리드로 팀의 개발 컨벤션을 정립하며 팀을 이끌었습니다.',
       points: ['ETERNA — 아고라 시스템', 'REIW — 3D 메타버스', 'IW Zombie — 팀 서바이벌'] },
@@ -148,7 +148,7 @@ export const DATA: Panel[] = [
     { label: 'architecture', title: 'Architecture & Network', sub: '클라이언트 설계와 실시간 네트워크',
       rows: [{ k: 'Service / Repository / State', v: 'pattern' }, { k: 'VContainer, R3, UniTask', v: 'DI / Rx' }, { k: 'Netcode (NGO), Tencent IM', v: 'realtime' }, { k: 'FlatBuffers, gRPC, LiteNetLib', v: 'transport' }] },
     { label: 'web-tools', title: 'Web & Workflow', sub: '웹 스택과 개발 워크플로',
-      rows: [{ k: 'Next.js, React, TypeScript', v: 'web' }, { k: 'Supabase, ASP.NET, PostgreSQL', v: 'backend' }, { k: 'Git (Flow, Submodule)', v: 'vcs' }, { k: 'WebGL, UaaL, Native Bridge', v: 'embed' }] },
+      rows: [{ k: 'Next.js, React, TypeScript', v: 'web' }, { k: 'Supabase, ASP.NET, PostgreSQL', v: 'backend' }, { k: 'Git (Flow, Submodule)', v: 'vcs' }, { k: 'Claude Code', v: 'ai' }, { k: 'WebGL, UaaL, Native Bridge', v: 'embed' }] },
   ] },
 
   { key: '5', title: 'Contact', kind: 'contact', items: [

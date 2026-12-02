@@ -18,7 +18,7 @@ All games extend `minigames/base.ts` and implement `resetGame / updateGame / ren
 
 ## Colors
 
-`C` in `base.ts` is the in-game palette mapped onto Rosé Pine (foam/rose/iris/gold/pine/love). `UI` holds chrome colors, kept separate from `C`. Game sprite colors and glyphs count as content — leave them alone during UI restyles.
+`C` in `base.ts` is the in-game palette mapped onto Rosé Pine (foam/rose/iris/gold/pine/love). `UI` holds chrome colors, kept separate from `C`. Game sprite colors and glyphs count as content; leave them alone during UI restyles.
 
 ## Audio
 

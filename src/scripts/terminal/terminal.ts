@@ -496,7 +496,7 @@ export class Terminal {
     const tab = m
       ? `<span style="color:#9ccfd8">~/portfolio</span>`
       : `<span style="color:#e0def4">hwankee@pulppixel</span><span style="color:#6e6a86">:</span><span style="color:#9ccfd8">~/portfolio</span>`;
-    // 오른쪽 여백을 신호등 폭(12px×3 + 8px×2)과 맞춰 탭이 정중앙에 오게 한다.
+    // 오른쪽 여백을 신호등 폭(12px 3개 + 간격 8px 2개)과 맞춰 탭이 정중앙에 오게 한다.
     const spacer = `<div aria-hidden="true" style="flex:none;width:52px"></div>`;
     return `<div style="flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;height:42px;background:#1f1d2e;border-bottom:1px solid #16141f">
       <div style="display:flex;gap:8px;flex:none">

@@ -104,9 +104,9 @@ export const PROJECTS: ProjectItem[] = [
       url: '/projects/frenzy-circle/', play: '/play/frenzy-circle/' },
 
     { label: 'stelsi', meta: '23.08', name: 'STELSI', sub: 'UE5 메타버스', period: '2023.08 - 2024.12', badge: 'UE5', badgeColor: R,
-      desc: '외주로 진행되던 UE5 메타버스에 중간 합류해 데모에 필요한 기능과 콘텐츠 제작 도구를 만들었습니다.',
+      desc: '외주로 진행되던 UE5 메타버스에 중간 합류해, 건축사들의 모델링을 플레이할 수 있는 공간으로 옮기고 콘텐츠 제작 도구를 만들었습니다.',
       stack: ['Unreal Engine 5', 'C++', 'Bink2'],
-      points: ['Bink2 인게임 영상 재생', '큐브맵 6면을 360 파노라마로 바꾸는 촬영 툴', '외주 개발사 일정, 품질 관리'],
+      points: ['건축 모델링을 플레이할 수 있는 공간으로', '큐브맵 6면을 360 파노라마로 바꾸는 촬영 툴', 'Bink2 인게임 영상 재생'],
       url: '/projects/stelsi/' },
 
     { label: 'nomads', meta: '23.06', name: 'Nomads Planet', sub: '멀티플레이어 메타버스 (개인 프로젝트)', period: '2023.06 - 2023.09', badge: 'AWARD', badgeColor: L,

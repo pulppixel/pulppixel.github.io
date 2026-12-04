@@ -28,6 +28,10 @@ export interface ProjectItem {
   // 상세 맨 끝 정리 칸에 더할 실측 사실(다운로드 수 등). /projects/ 페이지의 extra 와 같은 값.
   extra?: { k: string; v: string }[];
   links?: { label: string; url: string }[];
+  // 상세 정리 칸의 역할과 팀. 홈 안 상세와 /projects/ 페이지가 같이 쓴다.
+  role?: string; team?: string;
+  // 모바일 목록의 작은 그림(240px). media 가 있으면 아래에서 채운다.
+  thumb?: string;
 }
 export interface JobItem {
   icon?: string; label: string; meta: string;
@@ -108,7 +112,7 @@ export const PROJECTS: ProjectItem[] = [
       points: ['건축 모델링 공간 구성', '360도 파노라마 촬영 툴', 'Bink2 인게임 영상 재생'],
       url: '/projects/stelsi/' },
 
-    { label: 'nomads', meta: '23.06', name: 'Nomads Planet', sub: '멀티플레이어 메타버스 (개인 프로젝트)', period: '2023.06 - 2023.09', badge: 'AWARD', badgeColor: L,
+    { label: 'nomads', meta: '23.06', name: 'Nomads Planet', sub: '멀티플레이어 메타버스', period: '2023.06 - 2023.09', badge: 'AWARD', badgeColor: L,
       desc: '멀티플레이 메타버스를 3개월간 혼자 개발해 2023 K-메타버스 경진대회 장려상을 받았습니다. 매치메이킹부터 Linux 전용 서버까지 직접 구축했습니다.',
       stack: ['Unity', 'C#', 'Netcode', 'Vivox'],
       points: ['K-메타버스 경진대회 장려상', 'Matchmaker, Backfill 직접 구현', 'NPC 교통 FSM, 실시간 리더보드'],
@@ -176,24 +180,48 @@ export const CONTACTS: ContactItem[] = [
 const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
+  if (it.media) it.thumb = '/media/thumb/' + it.label + '.jpg';
+}
+
+// 상세 정리 칸의 역할과 팀(role, team).
+const CREDITS: Record<string, [string, string?]> = {
+  'bone-cloth': ['설계, 구현, 배포', '1인'],
+  'digital-twin': ['Unreal Engine Developer (선임), 컬처릿'],
+  eterna: ['아키텍처 설계, 구현 전담', '클라이언트 5명, 기획팀, 서버팀, 아트팀'],
+  reiw: ['채팅 재설계, 하우징, 퀘스트', '약 40명 (서버팀, 클라팀, 아트팀)'],
+  'iw-zombie': ['게임 루프, 채팅, AI NPC, UI', '약 20명 (클라팀, 아트팀, 기획팀, QA팀)'],
+  'frenzy-circle': ['게임 기획, 클라이언트 개발', '3인 (클라이언트, 백엔드, 아트)'],
+  stelsi: ['건축 공간 구성, 촬영 툴, 영상 재생, UI, 외주 관리', '외주 포함 다수'],
+  nomads: ['기획, 설계, 구현', '1인'],
+  'stelsi-wallet': ['스택 전환, 설계, 구현, 출시', '1인'],
+  'math-master': ['게임 로직, 스테이지 개발, 2D 최적화', '약 20명 (클라이언트 8~10, 아트 다수, 기획자)'],
+  spody: ['설계, 구현, 납품', '초기 1인, 최종 5인'],
+  ruby: ['기획, 설계, 구현, 레벨 디자인', '1인'],
+};
+for (const it of PROJECTS) {
+  const c = CREDITS[it.label];
+  if (c) { it.role = c[0]; it.team = c[1]; }
 }
 
 export const PROJECT_COUNT = PROJECTS.length;
 export const COMPANY_COUNT = JOBS.length;
 
 // 홈 왼쪽 목록: 회사별로 묶는다. 회사는 고를 수 없는 제목 줄이고 프로젝트만 고른다.
-// Bone Cloth 는 맨 위, 회사 밖 작업은 맨 아래 Personal 묶음.
+// Bone Cloth 는 맨 위 Open Source 묶음, 회사 밖 작업은 맨 아래 Personal 묶음. 묶음 안은 최신순.
 const P = (l: string): ProjectItem => PROJECTS.filter((p) => p.label === l)[0];
 const J = (l: string): HeaderItem => { const j = JOBS.filter((x) => x.label === l)[0]; return { label: j.label, meta: j.meta, header: true }; };
 const WORK: ListItem[] = [
-  P('bone-cloth'),
+  { label: 'Open Source', meta: '26', header: true }, P('bone-cloth'),
   J('Culturelit'), P('digital-twin'),
   J('VOYAGER'), P('eterna'), P('reiw'), P('iw-zombie'),
   J('VERS.'), P('frenzy-circle'), P('stelsi'), P('stelsi-wallet'),
   J('Math Master'), P('math-master'),
   J('VVR'), P('spody'),
-  { label: 'Personal', header: true }, P('nomads'), P('ruby'), P('ieum'), P('peekar'),
+  { label: 'Personal', header: true }, P('peekar'), P('ieum'), P('nomads'), P('ruby'),
 ];
+
+// 홈 목록에 보이는 순서 그대로의 프로젝트. 상세의 이전, 다음 이동이 쓴다.
+export const ORDER: ProjectItem[] = WORK.filter((it): it is ProjectItem => itemKind(it) === 'project');
 
 export const DATA: Panel[] = [
   { key: '1', title: 'Profile', kind: 'profile', items: [{ label: 'whoami' }] },

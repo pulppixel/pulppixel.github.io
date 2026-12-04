@@ -65,6 +65,17 @@ const og = 'https://pulppixel.github.io/og.png?v=2';
     /* 한국어 문장과 큰 이름은 Pretendard. 고정폭은 목록, 라벨, 키, 경로에만. */
     .sans { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; word-break: keep-all; }
     button:focus-visible, [data-act]:focus-visible { outline: 1px solid #9ccfd8; outline-offset: 2px; }
+    .t-row:focus-visible, .t-mrow:focus-visible { outline-offset: -1px; }
+    .t-stage:focus-visible { outline-offset: -3px; }
+    /* 목록 줄: 마우스를 올리면 배경과 글자가 밝아진다. 고른 줄은 인라인 배경이 그대로 이긴다. */
+    .t-row:hover { background: rgba(110,106,134,.10); }
+    .t-row:hover .t-row-label { color: #e0def4 !important; }
+    /* 휴대폰 목록 줄: 누르는 동안 표시 */
+    .t-mrow:active, .t-mrow:hover { background: rgba(156,207,216,.08); }
+    /* 오른쪽 화면은 통째로 상세를 여는 버튼. 마우스를 올리면 살짝 밝아지고 커진다. */
+    .t-stage > video, .t-stage > img { filter: brightness(.9); transition: filter .3s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    .t-stage:hover > video, .t-stage:hover > img, .t-stage:focus-visible > video, .t-stage:focus-visible > img { filter: brightness(1.04); transform: scale(1.015); }
+    @media (prefers-reduced-motion: reduce) { .t-stage > video, .t-stage > img { transition: none; } .t-stage:hover > video, .t-stage:hover > img { transform: none; } }
     /* no-JS 폴백 */
     .noscript-fallback { max-width: 720px; margin: 0 auto; padding: 48px 24px; color: #cdc9de; font-family: 'JetBrains Mono', monospace; line-height: 1.8; }
     .noscript-fallback h1 { color: #e0def4; font-size: 1.8rem; margin-bottom: 8px; }

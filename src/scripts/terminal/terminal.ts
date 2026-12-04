@@ -2,9 +2,12 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, PROJECTS, JOBS, BOOT, C, CONTACTS, itemKind, type Panel, type ProjectItem, type SkillItem, type ContactItem } from './data';
+import { DATA, PROJECTS, JOBS, BOOT, C, CONTACTS, ORDER, itemKind, type Panel, type ProjectItem, type SkillItem, type ContactItem } from './data';
+
+// 패널마다 처음 고른 줄: 묶음 제목은 건너뛰고 첫 항목.
+const SELS0 = (): number[] => DATA.map((p) => Math.max(0, p.items.findIndex((it) => itemKind(it) !== 'header')));
 import { renderMd, isSceneMd } from './markdown';
-import { DETAIL_CSS, detailHero, detailCols, detailWide, type Fact } from './detail';
+import { DETAIL_CSS, detailHero, detailCols, detailWide, detailNav, type Fact } from './detail';
 
 // 프로젝트 상세 본문(.md) — 빌드 시 raw 문자열로 번들. astro 상세 페이지의 본문과 같은 소스.
 const PROJECT_MD = import.meta.glob('../../content/projects/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -67,7 +70,7 @@ export class Terminal {
   private dispEl: HTMLElement | null = null;
   private shellEl: HTMLElement | null = null;
   private lastPhase: State['phase'] | null = null;
-  private lastFocus = -1;
+  private scrollMem: Record<string, [number, number]> = {};
   private anim = false;
   private keyHandler!: (e: KeyboardEvent) => void;
   private resizeHandler!: () => void;
@@ -75,7 +78,7 @@ export class Terminal {
   constructor(root: HTMLElement) {
     this.root = root;
     this.state = {
-      phase: 'shell', bootLines: [], focus: 0, sels: [0, 0, 0, 0, 0],
+      phase: 'shell', bootLines: [], focus: 0, sels: SELS0(),
       isMobile: typeof window !== 'undefined' && window.innerWidth < 760,
       input: '', blocks: [], page: null,
       sys: { ...SYS0 },
@@ -87,13 +90,18 @@ export class Terminal {
     this.detectSys();
     this.resizeHandler = () => {
       const m = window.innerWidth < 760;
-      if (m !== this.state.isMobile) { this.state.isMobile = m; if (this.state.phase === 'tui') this.render(); }
+      if (m !== this.state.isMobile) { this.state.isMobile = m; if (this.state.phase === 'tui' || this.state.phase === 'page') this.render(); }
     };
     window.addEventListener('resize', this.resizeHandler);
 
     this.keyHandler = (e: KeyboardEvent) => {
       const ph = this.state.phase;
-      if (ph === 'page') { if (e.key === 'Escape' || e.key === 'q') this.back(); return; }
+      if (ph === 'page') {
+        if (e.key === 'Escape' || e.key === 'q') this.back();
+        else if (e.key === 'h' || e.key === 'ArrowLeft') this.step(-1);
+        else if (e.key === 'l' || e.key === 'ArrowRight') this.step(1);
+        return;
+      }
       if (ph !== 'tui') return;
       if (e.key === 'q' || e.key === 'Escape') { this.reset(); return; }
       if (e.key >= '1' && e.key <= String(DATA.length)) { this.focusPanel(+e.key - 1); return; }
@@ -393,8 +401,20 @@ export class Terminal {
   private pageFrom: State['phase'] = 'tui';
   // 상세는 history 에 한 칸 쌓는다: 휴대폰과 브라우저의 뒤로가기로도 닫히게.
   private openPage(p: ProjectItem): void {
-    this.pageFrom = this.state.phase; this.setState({ phase: 'page', page: p });
+    this.pageFrom = this.state.phase; this.setState({ phase: 'page', page: p, sels: this.selsFor(p) });
     history.pushState({ ppPage: true }, '');
+  }
+  // 상세를 닫으면 마지막에 본 프로젝트가 목록에서 골라져 있게.
+  private selsFor(p: ProjectItem): number[] {
+    const sels = this.state.sels.slice(); const ii = DATA[1].items.indexOf(p);
+    if (ii >= 0) sels[1] = ii;
+    return sels;
+  }
+  // 상세에서 이전, 다음 프로젝트로. 기록은 쌓지 않아 뒤로가기 한 번이면 목록이다.
+  private step(d: number): void {
+    const pg = this.state.page; if (!pg) return;
+    const nx = ORDER[ORDER.indexOf(pg) + d]; if (!nx) return;
+    this.setState({ page: nx, sels: this.selsFor(nx), focus: this.state.focus === 0 ? 1 : this.state.focus });
   }
   private closePage(): void { const from = this.pageFrom || 'tui'; this.setState({ phase: from }); if (from === 'shell') setTimeout(() => this.focusInput(), 30); }
   private back(): void { if (history.state && history.state.ppPage) history.back(); else this.closePage(); }
@@ -411,7 +431,7 @@ export class Terminal {
     // 목록 화면은 Projects 패널 첫 항목에서 시작: 첫 화면이 영상이 되도록.
     this.bootTimers.push(window.setTimeout(() => this.setState({ phase: 'tui', focus: 1 }), 120 + BOOT.length * 180 + 350));
   }
-  private reset(): void { this.bootTimers.forEach(clearTimeout); this.setState({ phase: 'shell', focus: 0, sels: [0, 0, 0, 0, 0] }); setTimeout(() => this.focusInput(), 30); }
+  private reset(): void { this.bootTimers.forEach(clearTimeout); this.setState({ phase: 'shell', focus: 0, sels: SELS0() }); setTimeout(() => this.focusInput(), 30); }
   private focusPanel(pi: number): void { this.setState({ focus: pi }); }
   private move(d: number): void {
     // 묶음 제목 줄은 건너뛴다.
@@ -423,6 +443,8 @@ export class Terminal {
   }
   private select(pi: number, ii: number): void {
     if (itemKind(DATA[pi].items[ii]) === 'header') return;
+    // 이미 고른 줄을 한 번 더 누르면 연다(더블클릭도 같은 결과).
+    if (this.state.focus === pi && this.state.sels[pi] === ii) { this.openCurrent(); return; }
     const sels = this.state.sels.slice(); sels[pi] = ii; this.setState({ focus: pi, sels });
   }
   private openCurrent(): void {
@@ -444,6 +466,8 @@ export class Terminal {
     else if (act === 'focus') this.focusPanel(pi);
     else if (act === 'select') this.select(pi, ii);
     else if (act === 'openMain') { const it = DATA[this.state.focus].items[this.state.sels[this.state.focus]]; if (itemKind(it) === 'project') this.openPage(it as ProjectItem); }
+    else if (act === 'open') { const it = DATA[pi].items[ii]; if (itemKind(it) === 'project') this.openPage(it as ProjectItem); }
+    else if (act === 'step') this.step(+(el.dataset.d || 0));
     else if (act === 'back') this.back();
     else if (act === 'close') this.closeWindow();
     else if (act === 'focusInput') this.focusInput();
@@ -472,21 +496,17 @@ export class Terminal {
     }
 
     // innerHTML 통째 교체는 스크롤 컨테이너를 새로 만들어 scroll 위치가 초기화된다.
-    // [data-keepscroll] 요소의 위치를 교체 전에 저장 → 교체 후 복원. 단, 상위 패널(focus)이
-    // 바뀌면 항목 목록 자체가 달라지므로 항목 행은 복원하지 않고 초기화한다.
-    const focusChanged = s.focus !== this.lastFocus;
-    this.lastFocus = s.focus;
-    const scrollSave: Record<string, [number, number]> = {};
+    // [data-keepscroll] 요소의 위치를 교체 전에 저장하고 교체 후 되돌린다.
+    // 위치는 멤버에 기억해 두므로 상세를 열었다 닫아도 목록이 보던 곳으로 돌아온다.
     this.shellEl.querySelectorAll<HTMLElement>('[data-keepscroll]').forEach((el) => {
-      if (el.id) scrollSave[el.id] = [el.scrollLeft, el.scrollTop];
+      if (el.id) this.scrollMem[el.id] = [el.scrollLeft, el.scrollTop];
     });
 
     this.shellEl.innerHTML = this.viewTitleBar() + body;
 
-    for (const id in scrollSave) {
-      if (id === 't-mobile-items' && focusChanged) continue;
+    for (const id in this.scrollMem) {
       const el = this.shellEl.querySelector<HTMLElement>('#' + id);
-      if (el) { el.scrollLeft = scrollSave[id][0]; el.scrollTop = scrollSave[id][1]; }
+      if (el) { el.scrollLeft = this.scrollMem[id][0]; el.scrollTop = this.scrollMem[id][1]; }
     }
 
     // shell: 입력 element 직접 바인딩 + 포커스/스크롤
@@ -593,6 +613,7 @@ export class Terminal {
 
   private viewTui(): string {
     const s = this.state; const focus = s.focus; const sels = s.sels;
+    if (s.isMobile) return this.viewMobile();
     const desktopPanels = DATA.map((p, pi) => {
       const focused = pi === focus;
       const titleColor = focused ? '#c4a7e7' : '#6e6a86', keyColor = focused ? '#c4a7e7' : '#524f67', border = focused ? '#c4a7e7' : '#403d52';
@@ -606,17 +627,18 @@ export class Terminal {
         const sel = sels[pi] === ii; const activeSel = focused && sel;
         const indent = p.kind === 'work' && k === 'project' && ii > 0 ? 'padding-left:14px;' : '';
         const bar = activeSel ? '▌' : ' ';
-        const rowBg = activeSel ? 'rgba(156,207,216,.13)' : (sel ? 'rgba(110,106,134,.12)' : 'transparent');
+        // 고르지 않은 줄은 배경을 비워 둬야 :hover 배경이 보인다(index.astro 의 .t-row).
+        const rowBg = activeSel ? 'background:rgba(156,207,216,.13);' : (sel ? 'background:rgba(110,106,134,.12);' : '');
         const fg = activeSel ? '#e0def4' : (sel ? '#cdc9de' : '#908caa');
         const metaColor = activeSel ? '#9ccfd8' : '#524f67';
         const icon = (it as { icon?: string }).icon || '';
         const meta = (it as { meta?: string }).meta || '';
         const label = (it as { label: string }).label;
-        return `<div data-act="select" data-pi="${pi}" data-ii="${ii}" style="display:flex;align-items:center;gap:8px;padding:4px 12px;cursor:pointer;background:${rowBg}">
+        return `<button type="button" class="t-row" data-act="select" data-pi="${pi}" data-ii="${ii}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:4px 12px;cursor:pointer;${rowBg}">
           <span style="flex:none;width:7px;color:#9ccfd8">${bar}</span>
-          <span style="flex:1;min-width:0;${indent}white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${fg};font-weight:${activeSel ? '700' : '400'};font-size:13px">${icon ? esc(icon) + ' ' : ''}${esc(label)}</span>
+          <span class="t-row-label" style="flex:1;min-width:0;${indent}white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${fg};font-weight:${activeSel ? '700' : '400'};font-size:13px">${icon ? esc(icon) + ' ' : ''}${esc(label)}</span>
           <span style="flex:none;white-space:nowrap;font-size:11px;color:${metaColor}">${esc(meta)}</span>
-        </div>`;
+        </button>`;
       }).join('');
       return `<div style="position:relative;flex:none;border:1px solid ${border};border-radius:8px;padding:16px 0 8px">
         <div style="position:absolute;top:-8px;left:12px;background:#191724;padding:0 8px;font-size:11px;letter-spacing:.02em;white-space:nowrap;color:${titleColor}"><span style="color:${keyColor}">[${p.key}]</span> ${esc(p.title)}</div>
@@ -628,24 +650,49 @@ export class Terminal {
       ${desktopPanels}
     </div>`;
 
-    const mobileSel = `<div id="t-mobile-panels" data-keepscroll style="flex:none;display:flex;gap:8px;padding:12px 12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch">
-        ${DATA.map((p, pi) => { const f = pi === focus; return `<div data-act="focus" data-pi="${pi}" style="flex:none;white-space:nowrap;border:1px solid ${f ? '#c4a7e7' : '#403d52'};border-radius:6px;padding:10px 14px;font-size:12px;color:${f ? '#c4a7e7' : '#6e6a86'};-webkit-tap-highlight-color:transparent"><span style="opacity:.6">${p.key}</span> ${esc(p.title)}</div>`; }).join('')}
-      </div>
-      <div id="t-mobile-items" data-keepscroll style="flex:none;display:flex;gap:8px;padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid #26233a">
-        ${DATA[focus].items.map((it, ii) => { const sel = sels[focus] === ii; const label = (it as { label: string }).label; const k = itemKind(it);
-          if (k === 'header') return `<div style="flex:none;white-space:nowrap;align-self:center;margin-left:${ii ? 8 : 0}px;padding:10px 2px;font-size:12px;color:#c4a7e7">${esc(label)}</div>`;
-          return `<div data-act="select" data-pi="${focus}" data-ii="${ii}" style="flex:none;white-space:nowrap;border:1px solid ${sel ? '#c4a7e7' : '#403d52'};background:${sel ? '#c4a7e7' : '#1f1d2e'};border-radius:6px;padding:10px 14px;font-size:13px;color:${sel ? '#191724' : '#908caa'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }).join('')}
-      </div>`;
-
     return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;animation:${this.anim ? 'pop .32s ease both' : 'none'}">
-      ${s.isMobile ? mobileSel : ''}
       <div style="flex:1;min-height:0;display:flex;gap:12px;padding:12px">
-        ${s.isMobile ? '' : leftDesktop}
+        ${leftDesktop}
         <div style="flex:3 1 440px;min-width:0;position:relative;border:1px solid #524f67;border-radius:8px;display:flex;flex-direction:column;min-height:0">
           ${this.viewMain()}
         </div>
       </div>
-      ${this.viewStatusBar()}
+      ${this.viewStatusBar([['jk', '이동'], ['enter', '열기'], ['q', '셸']])}
+    </div>`;
+  }
+
+  // 휴대폰: 미리보기 화면 없이 프로필과 회사별 세로 목록. 줄을 누르면 바로 상세.
+  // 줄마다 실제 화면을 줄인 그림(240px), 이름, 한 줄 설명. 시기는 묶음 제목에만 둬 이름이 잘리지 않게 한다.
+  private viewMobile(): string {
+    const rows = DATA[1].items.map((it, ii) => {
+      if (itemKind(it) === 'header') {
+        const h = it as { label: string; meta?: string };
+        return `<div style="display:flex;align-items:baseline;gap:8px;padding:${ii ? 22 : 4}px 6px 8px;font-size:12px"><span style="flex:1;min-width:0;color:#c4a7e7">${esc(h.label)}</span><span style="flex:none;font-size:11px;color:#524f67">${esc(h.meta || '')}</span></div>`;
+      }
+      const p = it as ProjectItem;
+      const pos = (p.media && p.media.pos) || '50% 50%';
+      const th = p.thumb
+        ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;object-position:${esc(pos)}">`
+        : `<span class="sans" aria-hidden="true" style="font-size:22px;font-weight:800;letter-spacing:-.04em;color:#403d52">${esc(p.name.slice(0, 1))}</span>`;
+      return `<button type="button" class="t-mrow" data-act="open" data-pi="1" data-ii="${ii}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:8px 6px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent">
+        <span style="flex:none;width:88px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#0e0d14;box-shadow:inset 0 0 0 1px #26233a;display:grid;place-items:center">${th}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span class="sans" style="font-size:16px;font-weight:650;letter-spacing:-.01em;color:#e0def4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span>
+          <span class="sans" style="font-size:13px;line-height:1.45;color:#908caa;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.sub)}</span>
+        </span>
+      </button>`;
+    }).join('');
+    const links = CONTACTS.map((k) => `<a href="${esc(k.url)}"${/^https?:/.test(k.url) ? ' target="_blank" rel="noopener"' : ''} style="color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52">${esc(k.label)}</a>`).join('');
+    return `<div id="t-mlist" data-keepscroll style="flex:1;min-height:0;overflow-y:auto;padding:0 14px 32px;animation:${this.anim ? 'pop .32s ease both' : 'none'}">
+      <div style="padding:28px 6px 0">
+        <h1 class="sans" style="font-size:34px;font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">백환기 <span style="color:#6e6a86;font-weight:500;font-size:.5em;letter-spacing:-.01em">Hwankee Baik</span></h1>
+        <div style="margin-top:6px;color:#c4a7e7;font-size:13px">Game Client Engineer</div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px">${links}</div>
+      </div>
+      <div style="position:relative;margin-top:32px;border:1px solid #403d52;border-radius:8px;padding:14px 8px 8px">
+        <div style="position:absolute;top:-8px;left:12px;background:#1a1826;padding:0 8px;font-size:11px;letter-spacing:.02em;color:#c4a7e7">Work</div>
+        ${rows}
+      </div>
     </div>`;
   }
 
@@ -690,17 +737,18 @@ export class Terminal {
         ? `<video src="${esc(m.clip)}" poster="${esc(m.poster)}" autoplay muted loop playsinline preload="auto" style="${fill}"></video>`
         : `<img src="${esc(m.poster)}" alt="" style="${fill}">`;
     // 화면 전체가 상세로 가는 버튼. 따로 "상세 보기" 버튼을 두지 않는다.
-    return `<button data-act="openMain" aria-label="${esc(it.name)} 상세" style="all:unset;position:absolute;inset:0;cursor:pointer">${media}
+    // 마우스를 올리면 화면이 살짝 밝아지고 커진다(index.astro 의 .t-stage).
+    return `<button type="button" class="t-stage" data-act="openMain" aria-label="${esc(it.name)} 상세" style="all:unset;position:absolute;inset:0;cursor:pointer">${media}
       <div class="sans" style="position:absolute;left:0;right:0;bottom:0;padding:96px clamp(20px,3vw,32px) clamp(20px,3vw,28px);background:linear-gradient(rgba(14,13,20,0),rgba(14,13,20,.92))">
         <h1 style="font-size:clamp(28px,3.4vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.03em;color:#e0def4">${esc(it.name)}</h1>
         <div style="margin-top:6px;font-size:15px;color:#cdc9de">${esc(it.sub)}</div>
       </div></button>`;
   }
 
-  private viewStatusBar(): string {
-    const hints = this.state.isMobile
-      ? ''
-      : `<span><span style="color:#908caa">jk</span> 이동</span><span><span style="color:#908caa">enter</span> 열기</span><span><span style="color:#908caa">q</span> 셸</span>`;
+  // 아래 줄의 키 안내. 사용법을 알려 주는 곳은 여기 하나뿐이다. 휴대폰에는 키보드가 없어 그리지 않는다.
+  private viewStatusBar(keys: [string, string][]): string {
+    if (this.state.isMobile) return '';
+    const hints = keys.map(([k, v]) => `<span><span style="color:#908caa">${esc(k)}</span> ${esc(v)}</span>`).join('');
     return `<div style="flex:none;display:flex;align-items:center;gap:0;height:30px;background:#1f1d2e;border-top:1px solid #16141f;font-size:12px;overflow:hidden">
       <span style="flex:1"></span>
       <span style="color:#524f67;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap">
@@ -719,20 +767,27 @@ export class Terminal {
       ...(pg.links || []),
       ...(pg.play ? [{ label: '미니게임', url: pg.play }] : []),
     ];
+    // 정리 칸은 /projects/ 페이지(ProjectLayout)와 같은 순서.
     const facts: Fact[] = [
+      { k: 'role', v: pg.role },
+      { k: 'team', v: pg.team },
       { k: 'period', v: pg.period },
       ...(pg.extra || []),
       { k: 'links', links },
     ];
-    // .md 가 있으면 그 본문, 없으면(디지털 트윈, 이음, PEEKAR) 요약 한 문장과 핵심 목록.
+    // .md 가 있으면 그 본문, 없으면(이음, PEEKAR) 요약 한 문장과 핵심 목록.
     const body = renderMd(md || [pg.desc, '', ...pg.points.map((p) => '- ' + p)].join('\n'));
+    // 맨 끝 이전, 다음은 홈 목록 순서 그대로.
+    const idx = ORDER.indexOf(pg), prev = ORDER[idx - 1], next = ORDER[idx + 1];
+    const nav = detailNav(prev ? { title: prev.name, d: -1 } : null, next ? { title: next.name, d: 1 } : null);
 
     return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;animation:${this.anim ? 'pop .3s ease both' : 'none'}">
       <div style="flex:1;min-height:0;overflow-y:auto">
         ${DETAIL_CSS}
         ${detailHero(pg.name, pg.sub, pg.media, this.quietMedia())}
-        ${isSceneMd(md) ? detailWide(facts, body) : detailCols(facts, body)}
+        ${isSceneMd(md) ? detailWide(facts, body, nav) : detailCols(facts, body, nav)}
       </div>
+      ${this.viewStatusBar([['h', '이전'], ['l', '다음'], ['esc', '닫기']])}
     </div>`;
   }
 }

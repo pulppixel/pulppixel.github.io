@@ -29,6 +29,13 @@ export const DETAIL_CSS = `<style>
 .pd-facts dt,.pd-credits dt{font-size:11px;letter-spacing:.06em;color:#6e6a86}
 .pd-facts dd,.pd-credits dd{margin:4px 0 0;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:14px;line-height:1.6;color:#cdc9de;word-break:keep-all}
 .pd-facts a,.pd-credits a{color:#9ccfd8;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#403d52}
+.pd-nav{display:flex;justify-content:space-between;gap:16px;margin-top:64px;padding-top:24px;border-top:1px solid #26233a}
+.pd-nav a,.pd-nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pd-nav .next{text-align:right;align-items:flex-end}
+.pd-nav .dir{font-size:11px;letter-spacing:.06em;color:#6e6a86}
+.pd-nav .t{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:17px;font-weight:600;color:#e0def4;transition:color .2s;word-break:keep-all}
+.pd-nav a:hover .t,.pd-nav button:hover .t{color:#9ccfd8}
+.pd-nav a:focus-visible,.pd-nav button:focus-visible{outline:1px solid #9ccfd8;outline-offset:4px}
 @media (max-width:760px){
   .pd-hero{aspect-ratio:4/3;max-height:none}
   .pd-cols{grid-template-columns:1fr;gap:32px}
@@ -55,12 +62,25 @@ function factItems(facts: Fact[]): string {
   }).join('');
 }
 
-export function detailCols(facts: Fact[], bodyHtml: string): string {
-  return `<div class="pd-cols"><dl class="pd-facts">${factItems(facts)}</dl><div class="pd-body">${bodyHtml}</div></div>`;
+// 맨 끝 이전, 다음 프로젝트. href 가 있으면 페이지 이동(/projects/), 없으면 홈 안 상세에서 d 칸 이동.
+export interface NavLink { title: string; href?: string; d?: number }
+export function detailNav(prev?: NavLink | null, next?: NavLink | null): string {
+  const one = (n: NavLink | null | undefined, dir: string, cls: string): string => {
+    if (!n) return '<span></span>';
+    const inner = `<span class="dir">${dir}</span><span class="t">${esc(n.title)}</span>`;
+    return n.href
+      ? `<a class="${cls}" href="${esc(n.href)}">${inner}</a>`
+      : `<button type="button" class="${cls}" data-act="step" data-d="${n.d || 0}">${inner}</button>`;
+  };
+  return `<nav class="pd-nav">${one(prev, 'prev', '')}${one(next, 'next', 'next')}</nav>`;
+}
+
+export function detailCols(facts: Fact[], bodyHtml: string, navHtml = ''): string {
+  return `<div class="pd-cols"><dl class="pd-facts">${factItems(facts)}</dl><div class="pd-body">${bodyHtml}${navHtml}</div></div>`;
 }
 
 // 장면 구성 글: 본문을 넓게 쓰고, 역할과 기간은 발표자료의 마지막 장처럼 맨 끝에.
-export function detailWide(facts: Fact[], bodyHtml: string): string {
-  return `<div class="pd-wide">${bodyHtml}<dl class="pd-credits">${factItems(facts)}</dl></div>`;
+export function detailWide(facts: Fact[], bodyHtml: string, navHtml = ''): string {
+  return `<div class="pd-wide">${bodyHtml}<dl class="pd-credits">${factItems(facts)}</dl>${navHtml}</div>`;
 }
 export { factItems };

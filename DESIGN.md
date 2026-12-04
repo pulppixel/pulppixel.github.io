@@ -133,7 +133,7 @@ Two families with fixed roles.
 
 ## Layout
 
-- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column with Profile and a Work list (projects grouped under each company, Bone Cloth on top, Personal last) and a stage that takes the rest. Mobile puts panel tabs and item chips on top and the stage below.
+- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column with Profile and a Work list (projects grouped under each company, Bone Cloth under Open Source on top, Personal last, newest first inside each group) and a stage that takes the rest. Mobile drops the stage: the profile on top, then the Work list as rows of a 240px thumbnail, name and sub line. A tap opens the detail.
 - **Project page**: full-width hero (21:9, 4:3 on mobile) with name and one sub line over a bottom fade. Below, a single column up to 1040px: lead line, scenes separated by 96 to 160px, then credits (role, team, period, verified numbers, links) as a small grid, then prev and next.
 - 4px spacing grid; 12px panel gaps.
 
@@ -154,16 +154,16 @@ Three traffic lights and a centered title that shows only what is running: `zsh`
 Bordered boxes with the title sitting on the top border (`[2] Projects`). Focused panel border is iris. Selected row: foam bar and a tinted background. Dates on the right of each row, as in LazyGit.
 
 ### Stage
-The selected project's clip (6 to 10s, muted, loop, 1280px, 1 to 2MB) or poster fills the panel. Name and sub sit over a bottom fade. The whole stage is the button that opens the detail. Projects without media show their name very large in overlay color.
+The selected project's clip (6 to 10s, muted, loop, 1280px, 1 to 2MB) or poster fills the panel. Name and sub sit over a bottom fade. The whole stage is the button that opens the detail; clicking the row that is already selected opens it too. On hover the footage brightens and grows slightly. Projects without media show their name very large in overlay color.
 
 ### Status bar
-Branch block on the left, key hints on the right (`jk 이동`, `enter 열기`, `q 셸`). This is the only place usage is explained.
+Key hints on the right: in the list `jk 이동`, `enter 열기`, `q 셸`; in a detail `h 이전`, `l 다음`, `esc 닫기`. Desktop only. This is the only place usage is explained.
 
 ### Scenes
 `::lead` line, then `##` claim, one media (image, `::loop`, or `::youtube`), two or three lines. YouTube is a thumbnail facade that becomes the player on click.
 
 ### Credits
-Mono labels over Pretendard values in an auto-fit grid. Only facts that were checked: role, team, period, numbers confirmed by the owner, links.
+Mono labels over Pretendard values in an auto-fit grid. Only facts that were checked: role, team, period, numbers confirmed by the owner, links. Role and team live in `data.ts`, so the in-app detail and `/projects/` show the same credits and the same prev and next order as the home list.
 
 ## Do's and Don'ts
 

@@ -1,15 +1,13 @@
 ---
 // 프로젝트 상세 페이지. 틀은 터미널 인앱 상세와 같은 detail.ts(시안 B2):
 // 풀폭 히어로 위에 이름과 한 줄 설명, 아래 왼쪽 칸에 역할, 팀, 기간, 스택, 링크, 오른쪽에 본문.
-import { PROJECTS } from '../scripts/terminal/data';
-import { DETAIL_CSS, detailHero, factItems } from '../scripts/terminal/detail';
+import { PROJECTS, ORDER } from '../scripts/terminal/data';
+import { DETAIL_CSS, detailHero, detailNav, factItems } from '../scripts/terminal/detail';
 
 interface Props {
   title: string;
   subtitle: string;
   period: string;
-  role: string;
-  team?: string;
   tags: string[];
   links?: { label: string; url: string }[];
   badge?: string;
@@ -20,27 +18,16 @@ interface Props {
   extra?: { k: string; v: string }[];
 }
 
-const { title, subtitle, period, role, team, links, ogImage, wide, extra } = Astro.props;
+const { title, subtitle, period, links, ogImage, wide, extra } = Astro.props;
 
 const resolvedOg = ogImage
     ? (ogImage.startsWith('http') ? ogImage : `https://pulppixel.github.io${ogImage}`)
     : 'https://pulppixel.github.io/og.png?v=2';
 
-// 프로젝트 순서 (터미널 data.ts 프로젝트 순서와 동일한 흐름)
-const projectOrder = [
-  { slug: 'bone-cloth', title: 'Bone Cloth' },
-  { slug: 'digital-twin', title: 'Factory Digital Twin' },
-  { slug: 'eterna', title: 'ETERNA' },
-  { slug: 'reiw', title: 'REIW' },
-  { slug: 'iw-zombie', title: 'IW Zombie' },
-  { slug: 'frenzy-circle', title: 'Frenzy Circle' },
-  { slug: 'stelsi', title: 'STELSI' },
-  { slug: 'nomads-planet', title: 'Nomads Planet' },
-  { slug: 'stelsi-wallet', title: 'STELSI Wallet' },
-  { slug: 'math-master', title: '일프로연산' },
-  { slug: 'spody', title: 'SPODY' },
-  { slug: 'ruby-adventure', title: '루비의 모험' },
-];
+// 이전, 다음 순서는 홈 목록과 같다. /projects/ 페이지가 있는 프로젝트만.
+const projectOrder = ORDER
+  .filter((p) => p.url && p.url.startsWith('/projects/'))
+  .map((p) => ({ slug: p.url!.replace(/^\/projects\//, '').replace(/\/$/, ''), title: p.name }));
 
 const currentSlug = Astro.url.pathname.replace(/^\/projects\//, '').replace(/\/$/, '');
 const currentIdx = projectOrder.findIndex(p => p.slug === currentSlug);
@@ -57,12 +44,17 @@ const allLinks = [
 ];
 
 const factsHtml = factItems([
-  { k: 'role', v: role },
-  { k: 'team', v: team },
+  { k: 'role', v: item && item.role },
+  { k: 'team', v: item && item.team },
   { k: 'period', v: period },
   ...(extra || []),
   { k: 'links', links: allLinks },
 ]);
+
+const navHtml = detailNav(
+  prev ? { title: prev.title, href: `/projects/${prev.slug}/` } : null,
+  next ? { title: next.title, href: `/projects/${next.slug}/` } : null,
+);
 
 const pageTitle = `${name}: Pulppixel`;
 // 히어로 클립도 재생. 모션 줄이기 설정이면 아래 CSS 가 영상을 숨기고 포스터만 남긴다.
@@ -118,20 +110,14 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
       <div class="pd-wide">
         <slot />
         <dl class="pd-credits" set:html={factsHtml} />
-        <nav class="proj-nav">
-          {prev ? <a href={`/projects/${prev.slug}/`}><span class="dir">prev</span><span class="t">{prev.title}</span></a> : <span />}
-          {next ? <a href={`/projects/${next.slug}/`} class="next"><span class="dir">next</span><span class="t">{next.title}</span></a> : <span />}
-        </nav>
+        <Fragment set:html={navHtml} />
       </div>
     ) : (
       <div class="pd-cols">
         <dl class="pd-facts" set:html={factsHtml} />
         <div class="pd-body">
           <slot />
-          <nav class="proj-nav">
-            {prev ? <a href={`/projects/${prev.slug}/`}><span class="dir">prev</span><span class="t">{prev.title}</span></a> : <span />}
-            {next ? <a href={`/projects/${next.slug}/`} class="next"><span class="dir">next</span><span class="t">{next.title}</span></a> : <span />}
-          </nav>
+          <Fragment set:html={navHtml} />
         </div>
       </div>
     )}
@@ -143,6 +129,10 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.key === 'Escape' || e.key === 'q') window.location.href = '/';
+      // h / l (또는 좌우 방향키)로 이전, 다음 프로젝트.
+      const go = (sel) => { const a = document.querySelector(sel); if (a) window.location.href = a.href; };
+      if (e.key === 'h' || e.key === 'ArrowLeft') go('.pd-nav a:not(.next)');
+      if (e.key === 'l' || e.key === 'ArrowRight') go('.pd-nav a.next');
     });
   </script>
 </body>
@@ -195,13 +185,4 @@ const heroHtml = DETAIL_CSS + detailHero(name, sub, item ? item.media : undefine
   .title { flex: 1; min-width: 0; text-align: center; font-size: 12px; color: #908caa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tb-spacer { flex: none; width: 52px; }
 
-  .proj-nav {
-    display: flex; justify-content: space-between; gap: 16px;
-    margin-top: 64px; padding-top: 24px; border-top: 1px solid #26233a;
-  }
-  .proj-nav a { display: flex; flex-direction: column; gap: 4px; }
-  .proj-nav .next { text-align: right; }
-  .proj-nav .dir { font-size: 11px; letter-spacing: .06em; color: #6e6a86; }
-  .proj-nav .t { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 17px; font-weight: 600; color: #e0def4; transition: color .2s; }
-  .proj-nav a:hover .t { color: #9ccfd8; }
 </style>

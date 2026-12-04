@@ -177,7 +177,7 @@ export const CONTACTS: ContactItem[] = [
 ];
 
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
-const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby'];
+const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby', 'ieum'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
   if (it.media) it.thumb = '/media/thumb/' + it.label + '.jpg';

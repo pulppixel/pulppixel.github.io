@@ -2,7 +2,7 @@
 // 원본은 support.js(React 런타임) 기반. 여기선 React 의존 제거 + innerHTML 렌더 + 이벤트 위임.
 // 셸 입력은 키 입력마다 전체 리렌더하면 포커스가 날아가므로, 표시 span/입력 element 만 직접 갱신.
 
-import { DATA, PROJECTS, JOBS, BOOT, C, CONTACTS, itemKind, type Panel, type ProjectItem, type JobItem, type SkillItem, type ContactItem } from './data';
+import { DATA, PROJECTS, JOBS, BOOT, C, CONTACTS, itemKind, type Panel, type ProjectItem, type SkillItem, type ContactItem } from './data';
 import { renderMd, isSceneMd } from './markdown';
 import { DETAIL_CSS, detailHero, detailCols, detailWide, type Fact } from './detail';
 
@@ -267,7 +267,7 @@ export class Terminal {
     this.history.push(text); this.histIdx = this.history.length;
     const parts = text.split(/\s+/); const c = parts[0].toLowerCase(); const arg = (parts[1] || '').toLowerCase();
     if (c === 'clear') { this.setState({ blocks: [], input: '' }, () => this.focusInput()); return; }
-    const doLaunch = ['pulppixel', 'lazygit', 'gui', 'start', 'run'].indexOf(c) >= 0;
+    const doLaunch = ['pulppixel', 'gui', 'start', 'run'].indexOf(c) >= 0;
     if (!doLaunch) { const out = this.command(c, arg, parts); if (out) blocks.push(out); }
     this.setState({ blocks, input: '' }, () => { if (doLaunch) this.launch(); else this.focusInput(); });
   }
@@ -289,7 +289,7 @@ export class Terminal {
         [tk('  contact     ', C.iris), tk('contact channels', C.dim)],
         [tk('  clear       ', C.iris), tk('clear the screen  (ctrl+l)', C.dim)],
         [tk(' ')],
-        [tk('  pulppixel   ', C.foam), tk('launch the lazygit-style GUI  (or press Enter)', C.rose)],
+        [tk('  pulppixel   ', C.foam), tk('open the portfolio  (or press Enter)', C.rose)],
       ]);
       case 'ls': {
         if (arg === 'projects' || arg === 'projects/') return this.cmdProjects();
@@ -335,15 +335,15 @@ export class Terminal {
         return rows([
           [tk('"' + f + '" [readonly]', C.dim)],
           [tk('~', C.faint)], [tk('~', C.faint)],
-          [tk('~     이력서는 PDF로 정중히 전해 드리겠습니다.', C.faint)],
-          [tk('~     그리고 ' + c + '에서 빠져나가는 일은 또 다른 도전입니다.', C.faint)],
+          [tk('~     이력서는 PDF로 보내 드리겠습니다.', C.faint)],
+          [tk('~     ' + c + '은 들어가기보다 나오기가 어렵습니다.', C.faint)],
           [tk('~', C.faint)], [tk('~', C.faint)],
-          [tk("-- INSERT --   (':q'를 입력해도 나갈 수 없습니다)", C.gold)],
+          [tk("-- INSERT --   (':q'로는 나갈 수 없습니다)", C.gold)],
           [tk(' ')],
           [tk('무사히 나오셨습니다.', C.foam)],
         ]);
       }
-      case ':q': case ':q!': case ':wq': case ':x': case ':qa': case ':qa!': return rows([[tk('vim에서 살아 돌아오셨습니다. 존경합니다.', C.gold)]]);
+      case ':q': case ':q!': case ':wq': case ':x': case ':qa': case ':qa!': return rows([[tk('이미 셸입니다.', C.gold)]]);
       case 'echo': return rows([[tk(parts.slice(1).join(' ') || ' ', C.fg)]]);
       case 'pwd': return rows([[tk('/home/hwankee/portfolio', C.fg)]]);
       case 'date': return rows([[tk(new Date().toString(), C.fg)]]);
@@ -503,11 +503,11 @@ export class Terminal {
     }
   }
 
-  // 실제 터미널 창처럼 제목에는 지금 실행 중인 것만: zsh, lazygit, 열어 둔 파일.
+  // 실제 터미널 창처럼 제목에는 지금 실행 중인 것만: zsh, 방문자가 실행한 pulppixel, 열어 둔 파일.
   // 빨간 신호등은 닫기(상세는 목록으로, 목록은 셸로). 셸에서는 닫을 것이 없어 장식.
   private viewTitleBar(): string {
     const s = this.state;
-    const title = s.phase === 'shell' ? 'zsh' : s.phase === 'page' && s.page ? s.page.label + '.md' : 'lazygit';
+    const title = s.phase === 'shell' ? 'zsh' : s.phase === 'page' && s.page ? s.page.label + '.md' : 'pulppixel';
     const closable = s.phase === 'tui' || s.phase === 'page';
     const dot = (c: string) => `<span style="display:block;width:12px;height:12px;border-radius:50%;background:${c}"></span>`;
     const close = closable
@@ -598,19 +598,21 @@ export class Terminal {
       const titleColor = focused ? '#c4a7e7' : '#6e6a86', keyColor = focused ? '#c4a7e7' : '#524f67', border = focused ? '#c4a7e7' : '#403d52';
       const items = p.items.map((it, ii) => {
         const k = itemKind(it);
-        // 회사 줄은 묶음의 머리, 프로젝트는 그 아래로 들여 쓴다. Personal 은 고를 수 없는 제목.
-        if (k === 'header') return `<div style="padding:10px 12px 4px 27px;font-size:11px;color:#6e6a86;letter-spacing:.02em">${esc((it as { label: string }).label)}</div>`;
+        // 회사와 Personal 은 고를 수 없는 묶음 제목(오른쪽에 기간), 프로젝트는 그 아래로 들여 쓴다.
+        if (k === 'header') {
+          const hm = (it as { meta?: string }).meta || '';
+          return `<div style="display:flex;align-items:baseline;gap:8px;padding:12px 12px 4px 27px;font-size:12px"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4a7e7">${esc((it as { label: string }).label)}</span><span style="flex:none;font-size:11px;color:#524f67">${esc(hm)}</span></div>`;
+        }
         const sel = sels[pi] === ii; const activeSel = focused && sel;
         const indent = p.kind === 'work' && k === 'project' && ii > 0 ? 'padding-left:14px;' : '';
-        const top = k === 'job' ? 'margin-top:6px;' : '';
         const bar = activeSel ? '▌' : ' ';
         const rowBg = activeSel ? 'rgba(156,207,216,.13)' : (sel ? 'rgba(110,106,134,.12)' : 'transparent');
-        const fg = activeSel ? '#e0def4' : k === 'job' ? '#c4a7e7' : (sel ? '#cdc9de' : '#908caa');
+        const fg = activeSel ? '#e0def4' : (sel ? '#cdc9de' : '#908caa');
         const metaColor = activeSel ? '#9ccfd8' : '#524f67';
         const icon = (it as { icon?: string }).icon || '';
         const meta = (it as { meta?: string }).meta || '';
         const label = (it as { label: string }).label;
-        return `<div data-act="select" data-pi="${pi}" data-ii="${ii}" style="display:flex;align-items:center;gap:8px;padding:4px 12px;${top}cursor:pointer;background:${rowBg}">
+        return `<div data-act="select" data-pi="${pi}" data-ii="${ii}" style="display:flex;align-items:center;gap:8px;padding:4px 12px;cursor:pointer;background:${rowBg}">
           <span style="flex:none;width:7px;color:#9ccfd8">${bar}</span>
           <span style="flex:1;min-width:0;${indent}white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${fg};font-weight:${activeSel ? '700' : '400'};font-size:13px">${icon ? esc(icon) + ' ' : ''}${esc(label)}</span>
           <span style="flex:none;white-space:nowrap;font-size:11px;color:${metaColor}">${esc(meta)}</span>
@@ -631,7 +633,7 @@ export class Terminal {
       </div>
       <div id="t-mobile-items" data-keepscroll style="flex:none;display:flex;gap:8px;padding:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid #26233a">
         ${DATA[focus].items.map((it, ii) => { const sel = sels[focus] === ii; const label = (it as { label: string }).label; const k = itemKind(it);
-          if (k === 'header' || k === 'job') { const job = k === 'job'; return `<div ${job ? `data-act="select" data-pi="${focus}" data-ii="${ii}" ` : ''}style="flex:none;white-space:nowrap;align-self:center;margin-left:${ii ? 8 : 0}px;padding:10px 2px;font-size:12px;color:${job && sel ? '#e0def4' : job ? '#c4a7e7' : '#6e6a86'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }
+          if (k === 'header') return `<div style="flex:none;white-space:nowrap;align-self:center;margin-left:${ii ? 8 : 0}px;padding:10px 2px;font-size:12px;color:#c4a7e7">${esc(label)}</div>`;
           return `<div data-act="select" data-pi="${focus}" data-ii="${ii}" style="flex:none;white-space:nowrap;border:1px solid ${sel ? '#c4a7e7' : '#403d52'};background:${sel ? '#c4a7e7' : '#1f1d2e'};border-radius:6px;padding:10px 14px;font-size:13px;color:${sel ? '#191724' : '#908caa'};font-weight:${sel ? '700' : '400'};-webkit-tap-highlight-color:transparent">${esc(label)}</div>`; }).join('')}
       </div>`;
 
@@ -649,9 +651,7 @@ export class Terminal {
 
   private viewMain(): string {
     const s = this.state; const panel = DATA[s.focus]; const it = panel.items[s.sels[s.focus]]; const kind = panel.kind === 'profile' ? 'profile' : itemKind(it);
-    const viewTitle = kind === 'profile' ? 'README'
-      : kind === 'project' ? (it as ProjectItem).label + '.md'
-      : (it as JobItem).company;
+    const viewTitle = kind === 'project' ? (it as ProjectItem).label + '.md' : 'README';
 
     // 프로젝트는 패널 전체가 영상/이미지 화면(B2). 탭 제목만 테두리 위에 얹는다.
     if (kind === 'project') {
@@ -659,10 +659,7 @@ export class Terminal {
         <div style="flex:1;min-height:0;position:relative;overflow:hidden;border-radius:7px;background:#0e0d14">${this.viewStage(it as ProjectItem)}</div>`;
     }
 
-    let inner = '';
-    if (kind === 'profile') inner = this.viewProfile();
-    else if (kind === 'project') inner = this.viewMainProject(it as ProjectItem);
-    else if (kind === 'job') inner = this.viewMainJob(it as JobItem);
+    const inner = this.viewProfile();
 
     return `<div style="position:absolute;top:-8px;left:12px;background:#191724;padding:0 8px;font-size:11px;color:#9ccfd8">${esc(viewTitle)}</div>
       <div style="flex:1;min-height:0;overflow-y:auto;padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px)">
@@ -700,22 +697,11 @@ export class Terminal {
       </div></button>`;
   }
 
-  private viewMainJob(it: JobItem): string {
-    return `<h1 class="sans" style="font-size:clamp(28px,3.4vw,40px);font-weight:700;color:#e0def4;line-height:1.15;letter-spacing:-.03em">${esc(it.company)}</h1>
-      <div style="margin-top:8px;color:#c4a7e7;font-size:13px">${esc(it.role)}</div>
-      <div style="margin-top:4px;font-size:12px;color:#6e6a86">${esc(it.period)} (${esc(it.dur)})</div>
-      <p class="sans" style="margin-top:24px;max-width:60ch;color:#cdc9de;line-height:1.75;font-size:15px">${esc(it.desc)}</p>
-      <div style="margin-top:28px;font-size:13px;color:#908caa;line-height:1.9">
-        ${it.points.map((p) => `<div>${esc(p)}</div>`).join('')}
-      </div>`;
-  }
-
   private viewStatusBar(): string {
     const hints = this.state.isMobile
       ? ''
       : `<span><span style="color:#908caa">jk</span> 이동</span><span><span style="color:#908caa">enter</span> 열기</span><span><span style="color:#908caa">q</span> 셸</span>`;
     return `<div style="flex:none;display:flex;align-items:center;gap:0;height:30px;background:#1f1d2e;border-top:1px solid #16141f;font-size:12px;overflow:hidden">
-      <span style="background:#c4a7e7;color:#191724;height:100%;display:flex;align-items:center;padding:0 12px;font-weight:700;white-space:nowrap"> main</span>
       <span style="flex:1"></span>
       <span style="color:#524f67;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap">
         ${hints}

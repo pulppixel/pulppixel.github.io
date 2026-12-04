@@ -89,7 +89,7 @@ components:
 
 ## Overview
 
-A portfolio that is a terminal window. The visitor lands in zsh with a real-looking neofetch (Debian logo, Rose Pine colors), watches `pulppixel` type itself and run, and arrives in a LazyGit-style screen where the terminal chooses which project fills the right half with footage. Project pages read like a presentation: one result line, then scenes of one claim, one large picture, two or three lines.
+A portfolio that is a terminal window. The visitor lands in zsh with a real-looking neofetch (Debian logo, Rose Pine colors), watches `pulppixel` type itself and run, and arrives in a LazyGit-style screen where the terminal chooses which project fills the right half with footage. Project pages read like a presentation: one result line, then scenes of one short noun title, one large picture, two or three short sentences.
 
 The look is a faithful terminal plus real work. Nothing is drawn for decoration: no glow, no gradients beyond the fade that keeps a caption legible over footage, no illustrations or logos made for the site. Copy is short and never explains how to use the page.
 
@@ -148,7 +148,7 @@ Radius 4 to 8px for inner elements, 12px for the window. Traffic lights are 12px
 ## Components
 
 ### Window chrome
-Three traffic lights and a centered title that shows only what is running: `zsh`, `lazygit`, `eterna.md`. The red light closes the current thing (page to list, list to shell). No host or path chip.
+Three traffic lights and a centered title that shows only what is running: `zsh`, `pulppixel`, `eterna.md`. The LazyGit look is borrowed; the program name, git boot lines and branch label are not. The red light closes the current thing (page to list, list to shell). No host or path chip.
 
 ### LazyGit panels
 Bordered boxes with the title sitting on the top border (`[2] Projects`). Focused panel border is iris. Selected row: foam bar and a tinted background. Dates on the right of each row, as in LazyGit.

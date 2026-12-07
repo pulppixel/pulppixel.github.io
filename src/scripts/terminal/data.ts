@@ -185,8 +185,12 @@ export const CONTACTS: ContactItem[] = [
 
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
 const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby', 'ieum'];
+// 유튜브 영상에서 자른 8초 반복 클립. public/media/<label>.mp4, 포스터는 클립 첫 장면.
+const CLIP = ['reiw', 'stelsi', 'nomads', 'math-master', 'ruby'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
+  if (it.media && CLIP.indexOf(it.label) >= 0) it.media.clip = '/media/' + it.label + '.mp4';
+  if (it.label === 'ruby' && it.media) it.media.pos = '50% 30%';
   if (it.media) it.thumb = '/media/thumb/' + it.label + '.jpg';
 }
 

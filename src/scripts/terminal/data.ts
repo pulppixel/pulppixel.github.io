@@ -187,7 +187,7 @@ export const CONTACTS: ContactItem[] = [
 const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby', 'ieum'];
 // 유튜브 영상에서 자른 8초 반복 클립. public/media/<label>.mp4, 포스터는 클립 첫 장면.
 const CLIP = ['reiw', 'stelsi', 'nomads', 'math-master', 'ruby', 'eterna', 'spody', 'frenzy-circle', 'stelsi-wallet'];
-// 세로 폰 화면이라 자르지 않고 칸 안에 통째로 보여줄 클립.
+// 폰 화면 셋을 어두운 바탕에 나란히 붙인 클립. 화면이 잘리지 않게 칸 안에 통째로 보여준다.
 const CONTAIN = ['eterna', 'frenzy-circle', 'stelsi-wallet'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };

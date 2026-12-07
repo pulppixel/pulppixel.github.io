@@ -72,7 +72,7 @@ export const PROJECTS: ProjectItem[] = [
       points: ['머리카락, 치마, 꼬리, 망토 시뮬레이션', 'KawaiiPhysics 이식, 에디터 도구 새로 개발', 'Asset Store 다운로드 445회'],
       url: '/projects/bone-cloth/',
       media: { poster: '/media/bone-cloth-hero.jpg', clip: '/media/bone-cloth-hero.mp4' },
-      extra: [{ k: 'downloads', v: 'Asset Store 445' }, { k: 'github', v: '별 61개' }],
+      extra: [{ k: 'downloads', v: 'Asset Store 445' }, { k: 'github', v: '별 63개' }],
       links: [{ label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' }, { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' }] },
 
     { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,

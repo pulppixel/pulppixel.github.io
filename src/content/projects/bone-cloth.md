@@ -10,7 +10,7 @@
 
 ::youtube B8XE65gJaQk Bone Cloth 튜토리얼
 
-Unreal 플러그인 KawaiiPhysics의 흔들림 계산과 충돌 처리를 Godot으로 이식했습니다. 에디터 도구는 Godot에 맞게 새로 만들었습니다. 충돌체 노드, 기즈모, 체인 편집 창, 프리셋 메뉴가 있고, 세 플랫폼 빌드는 CI로 자동화했습니다.
+Unreal 플러그인 KawaiiPhysics의 흔들림 계산과 충돌 처리를 Godot으로 이식했습니다. 에디터 도구는 Godot에 맞게 새로 만들었습니다. 충돌체 노드, 기즈모, 체인 편집 창, 프리셋 메뉴가 있습니다.
 
 ## 형태 유지와 원심력
 
@@ -21,6 +21,12 @@ Unreal 플러그인 KawaiiPhysics의 흔들림 계산과 충돌 처리를 Godot�
 ## 뼈 없는 옷 지원
 
 뼈가 없는 옷도 움직일 수 있습니다. 3D 툴바에서 옷을 Move, Fixed, Through로 칠하면, 단순화한 메시의 점마다 뼈가 자동으로 생깁니다. 옷은 이 뼈를 따라 GPU에서 움직이고, 블렌드셰이프도 그대로 동작합니다.
+
+## 모바일과 웹
+
+::loop /media/bone-cloth-android.mp4
+
+Windows, Linux, macOS, Android, iOS, 웹 빌드를 CI로 자동화했습니다. 데모에 터치 조작을 넣어 휴대폰에서도 실행됩니다.
 
 ## 성능
 

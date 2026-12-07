@@ -4,7 +4,7 @@
 // innerHTML 과 set:html 양쪽에서 쓰므로 스타일은 이 파일이 내보내는 <style> 한 덩어리에 둔다.
 
 export interface Fact { k: string; v?: string; href?: string; links?: { label: string; url: string }[] }
-export interface HeroMedia { poster: string; clip?: string; pos?: string }
+export interface HeroMedia { poster: string; clip?: string; pos?: string; fit?: 'contain' }
 
 const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"']/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]));
@@ -46,12 +46,15 @@ export const DETAIL_CSS = `<style>
 export function detailHero(name: string, sub: string, media?: HeroMedia, quiet = false): string {
   const cap = `<h1 class="pd-name">${esc(name)}</h1><p class="pd-sub">${esc(sub)}</p>`;
   if (!media) return `<header class="pd-plain">${cap}</header>`;
-  const pos = media.pos ? ` style="object-position:${esc(media.pos)}"` : '';
+  // fit: 'contain' 은 세로 폰 화면처럼 잘라내면 안 되는 영상. 칸 안에 통째로 넣는다.
+  const css = (media.pos ? `object-position:${esc(media.pos)};` : '') + (media.fit ? `object-fit:${media.fit};` : '');
+  const pos = css ? ` style="${css}"` : '';
   const m = media.clip && !quiet
     ? `<video src="${esc(media.clip)}" poster="${esc(media.poster)}" autoplay muted loop playsinline preload="auto"${pos}></video>`
     : `<img src="${esc(media.poster)}" alt=""${pos}>`;
   // 모션 줄이기 설정에서 영상을 숨겨도 포스터가 보이도록 배경으로도 깐다.
-  return `<header class="pd-hero" style="background-image:url('${esc(media.poster)}')">${m}<div class="pd-cap">${cap}</div></header>`;
+  const bg = media.fit ? `background:#0e0d14 url('${esc(media.poster)}') center/contain no-repeat` : `background-image:url('${esc(media.poster)}')`;
+  return `<header class="pd-hero" style="${bg}">${m}<div class="pd-cap">${cap}</div></header>`;
 }
 
 function factItems(facts: Fact[]): string {

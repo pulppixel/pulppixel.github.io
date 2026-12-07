@@ -730,7 +730,7 @@ export class Terminal {
 
   private viewStage(it: ProjectItem): string {
     const m = it.media;
-    const fill = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + ((m && m.pos) || '50% 50%');
+    const fill = 'position:absolute;inset:0;width:100%;height:100%;object-fit:' + ((m && m.fit) || 'cover') + ';object-position:' + ((m && m.pos) || '50% 50%');
     const media = !m
       ? `<div class="sans" aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px 24px 120px;text-align:center;font-weight:800;font-size:clamp(44px,8vw,112px);line-height:1;letter-spacing:-.04em;color:#26233a">${esc(it.name)}</div>`
       : m.clip && !this.quietMedia()

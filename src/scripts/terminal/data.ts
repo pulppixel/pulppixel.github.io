@@ -24,7 +24,7 @@ export interface ProjectItem {
   desc: string; stack: string[]; points: string[];
   url?: string; play?: string; long?: ProjectLong;
   // 홈 오른쪽 화면. poster 는 1280px JPEG, clip 은 6~10초 소리 없는 반복 영상(1~2MB). 없으면 이름만 크게.
-  media?: { poster: string; clip?: string; pos?: string };
+  media?: { poster: string; clip?: string; pos?: string; fit?: 'contain' };
   // 상세 맨 끝 정리 칸에 더할 실측 사실(다운로드 수 등). /projects/ 페이지의 extra 와 같은 값.
   extra?: { k: string; v: string }[];
   links?: { label: string; url: string }[];
@@ -186,11 +186,14 @@ export const CONTACTS: ContactItem[] = [
 // 기존 스크린샷을 줄인 포스터. public/media/<label>.jpg
 const POSTER = ['eterna', 'reiw', 'iw-zombie', 'frenzy-circle', 'stelsi-wallet', 'stelsi', 'nomads', 'math-master', 'spody', 'ruby', 'ieum'];
 // 유튜브 영상에서 자른 8초 반복 클립. public/media/<label>.mp4, 포스터는 클립 첫 장면.
-const CLIP = ['reiw', 'stelsi', 'nomads', 'math-master', 'ruby'];
+const CLIP = ['reiw', 'stelsi', 'nomads', 'math-master', 'ruby', 'eterna', 'spody', 'frenzy-circle', 'stelsi-wallet'];
+// 세로 폰 화면이라 자르지 않고 칸 안에 통째로 보여줄 클립.
+const CONTAIN = ['eterna', 'frenzy-circle', 'stelsi-wallet'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
   if (it.media && CLIP.indexOf(it.label) >= 0) it.media.clip = '/media/' + it.label + '.mp4';
   if (it.label === 'ruby' && it.media) it.media.pos = '50% 35%';
+  if (it.media && CONTAIN.indexOf(it.label) >= 0) it.media.fit = 'contain';
   if (it.media) it.thumb = '/media/thumb/' + it.label + '.jpg';
 }
 

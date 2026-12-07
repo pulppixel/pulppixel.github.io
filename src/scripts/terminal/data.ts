@@ -75,6 +75,13 @@ export const PROJECTS: ProjectItem[] = [
       extra: [{ k: 'downloads', v: 'Asset Store 445' }, { k: 'github', v: '별 63개' }],
       links: [{ label: 'GitHub', url: 'https://github.com/pulppixel/godot-bone-cloth' }, { label: 'Godot Asset Store', url: 'https://store.godotengine.org/asset/pulppixel/bone-cloth/' }] },
 
+    { label: 'do', meta: '26.08', name: 'DO', sub: 'Godot 3D 액션 RPG', period: '2026.08 - 현재', badge: 'SOLO', badgeColor: G,
+      desc: 'Godot 4로 1인 개발 중인 3D 액션 RPG입니다. PS2 시절 액션 게임처럼 정해진 길을 따라 걸으며 전투를 만납니다.',
+      stack: ['Godot 4', 'GDScript', 'Python', 'Blender'],
+      points: ['블렌드셰이프와 얼굴 조인트로 만든 얼굴 커스터마이징', '시드 하나로 만드는 NPC', '맨손 콤보 전투와 모션 워핑'],
+      url: '/projects/do/',
+      media: { poster: '/media/do.jpg', clip: '/media/do.mp4', pos: '50% 35%' } },
+
     { label: 'digital-twin', meta: '26.08', name: 'Factory Digital Twin', sub: '언리얼 공장 디지털 트윈', period: '2026.08 - 2026.12', badge: 'UE5', badgeColor: R,
       desc: '상장 철강사 제품창고의 디지털 트윈에서 CCTV와 LiDAR 배치를 시험하는 파이프라인을 Unreal Engine으로 만들었습니다.',
       stack: ['Unreal Engine 5', 'C++', 'Python', 'MQTT'],
@@ -186,6 +193,7 @@ for (const it of PROJECTS) {
 // 상세 정리 칸의 역할과 팀(role, team).
 const CREDITS: Record<string, [string, string?]> = {
   'bone-cloth': ['설계, 구현, 배포', '1인'],
+  do: ['기획, 설계, 구현', '1인'],
   'digital-twin': ['Unreal Engine Developer (선임), 컬처릿'],
   eterna: ['아키텍처 설계, 구현 전담', '클라이언트 5명, 기획팀, 서버팀, 아트팀'],
   reiw: ['채팅 재설계, 하우징, 퀘스트', '약 40명 (서버팀, 클라팀, 아트팀)'],
@@ -207,11 +215,11 @@ export const PROJECT_COUNT = PROJECTS.length;
 export const COMPANY_COUNT = JOBS.length;
 
 // 홈 왼쪽 목록: 회사별로 묶는다. 회사는 고를 수 없는 제목 줄이고 프로젝트만 고른다.
-// Bone Cloth 는 맨 위 Open Source 묶음, 회사 밖 작업은 맨 아래 Personal 묶음. 묶음 안은 최신순.
+// Bone Cloth 와 DO(Bone Cloth 를 만든 1인 개발 게임)는 맨 위 Indie 묶음, 회사 밖 작업은 맨 아래 Personal 묶음. 묶음 안은 최신순.
 const P = (l: string): ProjectItem => PROJECTS.filter((p) => p.label === l)[0];
 const J = (l: string): HeaderItem => { const j = JOBS.filter((x) => x.label === l)[0]; return { label: j.label, meta: j.meta, header: true }; };
 const WORK: ListItem[] = [
-  { label: 'Open Source', meta: '26', header: true }, P('bone-cloth'),
+  { label: 'Indie', meta: '26', header: true }, P('bone-cloth'), P('do'),
   J('Culturelit'), P('digital-twin'),
   J('VOYAGER'), P('eterna'), P('reiw'), P('iw-zombie'),
   J('VERS.'), P('frenzy-circle'), P('stelsi'), P('stelsi-wallet'),

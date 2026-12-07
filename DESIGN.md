@@ -133,7 +133,7 @@ Two families with fixed roles.
 
 ## Layout
 
-- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column with Profile and a Work list (projects grouped under each company, Bone Cloth under Open Source on top, Personal last, newest first inside each group) and a stage that takes the rest. Mobile drops the stage: the profile on top, then the Work list as rows of a 240px thumbnail, name and sub line. A tap opens the detail.
+- **Home window**: max 1340 x 900, centered on the page. Shell fills the window; the TUI has a left column with Profile and a Work list (projects grouped under each company, Bone Cloth and DO under Indie on top, Personal last, newest first inside each group) and a stage that takes the rest. Mobile drops the stage: the profile on top, then the Work list as rows of a 240px thumbnail, name and sub line. A tap opens the detail.
 - **Project page**: full-width hero (21:9, 4:3 on mobile) with name and one sub line over a bottom fade. Below, a single column up to 1040px: lead line, scenes separated by 96 to 160px, then credits (role, team, period, verified numbers, links) as a small grid, then prev and next.
 - 4px spacing grid; 12px panel gaps.
 

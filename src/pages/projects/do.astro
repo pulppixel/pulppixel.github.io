@@ -1,0 +1,16 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { renderMd, isSceneMd } from '../../scripts/terminal/markdown';
+import body from '../../content/projects/do.md?raw';
+---
+
+<ProjectLayout
+    title="DO"
+    subtitle="Godot 4로 1인 개발 중인 3D 액션 RPG입니다. PS2 시절 액션 게임처럼 정해진 길을 따라 걸으며 전투를 만납니다."
+    ogImage="/media/do.jpg"
+    period="2026.08 - 현재"
+    tags={['Godot 4', 'GDScript', 'Python', 'Blender']}
+    wide={isSceneMd(body)}
+>
+  <Fragment set:html={renderMd(body)} />
+</ProjectLayout>

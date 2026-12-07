@@ -16,7 +16,7 @@ Verification = `npm run build` passes + checking the page in a browser. Astro bu
 | Route | Source |
 | --- | --- |
 | `/` terminal home (shell, then LazyGit-style TUI, then in-app detail) | `src/pages/index.astro` + `src/scripts/terminal/{terminal,data,markdown,detail}.ts` |
-| `/projects/<slug>/` (12 pages) | `src/pages/projects/<slug>.astro` + `src/layouts/ProjectLayout.astro` |
+| `/projects/<slug>/` (13 pages) | `src/pages/projects/<slug>.astro` + `src/layouts/ProjectLayout.astro` |
 | `/play/<key>/` (5 minigames) | `src/pages/play/[key].astro` + `src/scripts/minigames/` |
 | 404 | `src/pages/404.astro` |
 

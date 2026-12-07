@@ -80,7 +80,7 @@ export const PROJECTS: ProjectItem[] = [
       stack: ['Unreal Engine 5', 'C++', 'Python', 'MQTT'],
       points: ['창고 세 동의 가상 작업일 생성', '엔진 소스 수정, 엔진 없이 실행되는 에디터 배포', 'CCTV 촬영 시간 8.3초에서 2.4초로 단축'],
       url: '/projects/digital-twin/',
-      media: { poster: '/media/digital-twin.jpg', clip: '/media/digital-twin.mp4', pos: '100% 50%' } },
+      media: { poster: '/media/digital-twin.jpg', clip: '/media/digital-twin.mp4', pos: '65% 50%' } },
 
     { label: 'eterna', meta: '25.11', name: 'ETERNA', sub: '디스코드형 실시간 커뮤니티', period: '2025.11 - 2026.04', badge: 'ARCHITECT', badgeColor: I,
       desc: '디스코드형 커뮤니티의 소셜 기능 전체를 6개월간 단독 개발해 소프트런칭 일정에 맞춰 출시했습니다.',

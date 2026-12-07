@@ -190,7 +190,7 @@ const CLIP = ['reiw', 'stelsi', 'nomads', 'math-master', 'ruby'];
 for (const it of PROJECTS) {
   if (!it.media && POSTER.indexOf(it.label) >= 0) it.media = { poster: '/media/' + it.label + '.jpg' };
   if (it.media && CLIP.indexOf(it.label) >= 0) it.media.clip = '/media/' + it.label + '.mp4';
-  if (it.label === 'ruby' && it.media) it.media.pos = '50% 30%';
+  if (it.label === 'ruby' && it.media) it.media.pos = '50% 35%';
   if (it.media) it.thumb = '/media/thumb/' + it.label + '.jpg';
 }
 
